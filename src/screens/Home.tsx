@@ -1,4 +1,5 @@
 import type { Nav } from '../App'
+import SoundTest from '../components/SoundTest'
 import { allPhrases, units } from '../data/units'
 import { isDue, type AppStore } from '../lib/store'
 
@@ -84,6 +85,7 @@ export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
           />
           フレーズ表示時に自動で音声再生
         </label>
+        <SoundTest />
         <p className="muted small">
           右上のボタンで「声出し」と「静か」を切り替え。静かモードでは話す代わりに単語を並べて練習します。
         </p>

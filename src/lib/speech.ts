@@ -18,20 +18,68 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 
 export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
-export function speak(text: string, slow = false) {
-  if (!canSpeak) return
+// 再生中の発話を保持しておく（iOS/Chromeでは参照が消えると途中で止まったりイベントが来なくなる）
+let current: SpeechSynthesisUtterance | null = null
+
+export type SpeakEvents = { onStart?: () => void; onEnd?: () => void; onError?: (msg: string) => void }
+
+function doSpeak(text: string, slow: boolean, ev: SpeakEvents) {
   const synth = window.speechSynthesis
-  synth.cancel()
   const u = new SpeechSynthesisUtterance(text)
   u.lang = 'ko-KR'
   const v = pickVoice()
   if (v) u.voice = v
   u.rate = slow ? 0.6 : 0.95
+  u.volume = 1
+  u.onstart = () => ev.onStart?.()
+  u.onend = () => {
+    if (current === u) current = null
+    ev.onEnd?.()
+  }
+  u.onerror = (e) => {
+    if (current === u) current = null
+    ev.onError?.((e as SpeechSynthesisErrorEvent).error ?? 'error')
+  }
+  current = u
+  synth.resume() // 一時停止状態で固まっていることがあるので解除
   synth.speak(u)
 }
 
-export function hasKoreanVoice(): boolean {
-  return pickVoice() !== null
+let unlocked = false
+
+export function speak(text: string, slow = false, ev: SpeakEvents = {}) {
+  if (!canSpeak) return
+  unlocked = true
+  const synth = window.speechSynthesis
+  if (synth.speaking || synth.pending) {
+    // iOSでは cancel() 直後の speak() が無視されるので、少し待ってから再生する
+    synth.cancel()
+    setTimeout(() => doSpeak(text, slow, ev), 120)
+  } else {
+    doSpeak(text, slow, ev)
+  }
+}
+
+// iOSは最初の発話をユーザー操作の中で行わないと、以降の再生がブロックされる。
+// 最初のタップで無音の発話を流して音声を有効にしておく。
+if (canSpeak) {
+  const unlock = () => {
+    window.removeEventListener('touchend', unlock, true)
+    window.removeEventListener('click', unlock, true)
+    if (unlocked) return
+    unlocked = true
+    const u = new SpeechSynthesisUtterance(' ')
+    u.volume = 0
+    window.speechSynthesis.speak(u)
+  }
+  window.addEventListener('touchend', unlock, true)
+  window.addEventListener('click', unlock, true)
+}
+
+export function voiceInfo() {
+  const voices = canSpeak ? window.speechSynthesis.getVoices() : []
+  const ko = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ko'))
+  return { total: voices.length, ko: ko.map((v) => `${v.name} (${v.lang})`) }
 }
 
 // ---- 音声認識 ----
