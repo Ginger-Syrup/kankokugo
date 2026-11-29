@@ -1,0 +1,113 @@
+// ブラウザ標準の音声合成と音声認識をまとめたもの
+
+let koVoice: SpeechSynthesisVoice | null | undefined
+
+function pickVoice(): SpeechSynthesisVoice | null {
+  if (koVoice) return koVoice
+  const voices = window.speechSynthesis?.getVoices() ?? []
+  koVoice = voices.find((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ko')) ?? null
+  return koVoice
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    koVoice = undefined
+    pickVoice()
+  }
+}
+
+export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+export function speak(text: string, slow = false) {
+  if (!canSpeak) return
+  const synth = window.speechSynthesis
+  synth.cancel()
+  const u = new SpeechSynthesisUtterance(text)
+  u.lang = 'ko-KR'
+  const v = pickVoice()
+  if (v) u.voice = v
+  u.rate = slow ? 0.6 : 0.95
+  synth.speak(u)
+}
+
+export function hasKoreanVoice(): boolean {
+  return pickVoice() !== null
+}
+
+// ---- 音声認識 ----
+
+type RecognitionCtor = new () => {
+  lang: string
+  interimResults: boolean
+  maxAlternatives: number
+  onresult: ((e: any) => void) | null
+  onerror: ((e: any) => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+}
+
+const Recognition: RecognitionCtor | undefined =
+  typeof window !== 'undefined'
+    ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+    : undefined
+
+export const canRecognize = !!Recognition
+
+/** 韓国語の発話を1回聞き取り、候補文を返す */
+export function listenOnce(): { promise: Promise<string[]>; stop: () => void } {
+  if (!Recognition) return { promise: Promise.reject(new Error('unsupported')), stop: () => {} }
+  const rec = new Recognition()
+  rec.lang = 'ko-KR'
+  rec.interimResults = false
+  rec.maxAlternatives = 3
+  const promise = new Promise<string[]>((resolve, reject) => {
+    let done = false
+    rec.onresult = (e: any) => {
+      done = true
+      const alts: string[] = []
+      const res = e.results[0]
+      for (let i = 0; i < res.length; i++) alts.push(res[i].transcript)
+      resolve(alts)
+    }
+    rec.onerror = (e: any) => {
+      done = true
+      reject(new Error(e.error || 'error'))
+    }
+    rec.onend = () => {
+      if (!done) resolve([])
+    }
+  })
+  rec.start()
+  return { promise, stop: () => rec.stop() }
+}
+
+// ---- 一致度 ----
+
+function normalize(s: string) {
+  return s.replace(/[\s.,!?。、？！~]/g, '')
+}
+
+function levenshtein(a: string, b: string) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      )
+    }
+  }
+  return dp[a.length][b.length]
+}
+
+/** 0〜100の一致度 */
+export function similarity(target: string, heard: string): number {
+  const a = normalize(target)
+  const b = normalize(heard)
+  if (!a.length) return 0
+  const d = levenshtein(a, b)
+  return Math.max(0, Math.round((1 - d / Math.max(a.length, b.length)) * 100))
+}
