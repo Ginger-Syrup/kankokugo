@@ -22,14 +22,19 @@ export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in wi
 let current: SpeechSynthesisUtterance | null = null
 
 export type SpeakEvents = { onStart?: () => void; onEnd?: () => void; onError?: (msg: string) => void }
+export type SpeakOptions = SpeakEvents & { rate?: number }
 
-function doSpeak(text: string, slow: boolean, ev: SpeakEvents) {
+export type Speed = 'slow' | 'normal' | 'fast'
+export const RATES: Record<Speed, number> = { slow: 0.7, normal: 0.95, fast: 1.25 }
+export const SPEED_LABELS: Record<Speed, string> = { slow: 'ゆっくり', normal: '普通', fast: '早め' }
+
+function doSpeak(text: string, ev: SpeakOptions) {
   const synth = window.speechSynthesis
   const u = new SpeechSynthesisUtterance(text)
   u.lang = 'ko-KR'
   const v = pickVoice()
   if (v) u.voice = v
-  u.rate = slow ? 0.6 : 0.95
+  u.rate = ev.rate ?? RATES.normal
   u.volume = 1
   u.onstart = () => ev.onStart?.()
   u.onend = () => {
@@ -47,17 +52,21 @@ function doSpeak(text: string, slow: boolean, ev: SpeakEvents) {
 
 let unlocked = false
 
-export function speak(text: string, slow = false, ev: SpeakEvents = {}) {
+export function speak(text: string, ev: SpeakOptions = {}) {
   if (!canSpeak) return
   unlocked = true
   const synth = window.speechSynthesis
   if (synth.speaking || synth.pending) {
     // iOSでは cancel() 直後の speak() が無視されるので、少し待ってから再生する
     synth.cancel()
-    setTimeout(() => doSpeak(text, slow, ev), 120)
+    setTimeout(() => doSpeak(text, ev), 120)
   } else {
-    doSpeak(text, slow, ev)
+    doSpeak(text, ev)
   }
+}
+
+export function stopSpeaking() {
+  if (canSpeak) window.speechSynthesis.cancel()
 }
 
 // iOSは最初の発話をユーザー操作の中で行わないと、以降の再生がブロックされる。

@@ -1,17 +1,25 @@
 import { useState } from 'react'
 import { useAppData } from './lib/store'
 import Home from './screens/Home'
-import UnitScreen from './screens/UnitScreen'
-import Learn from './screens/Learn'
+import SceneScreen from './screens/SceneScreen'
+import WordLearn from './screens/WordLearn'
+import SentenceLearn from './screens/SentenceLearn'
 import Practice from './screens/Practice'
+import Shadowing from './screens/Shadowing'
 import HangulChart from './screens/HangulChart'
+import GrammarIndex from './screens/GrammarIndex'
+import GrammarTopicScreen from './screens/GrammarTopic'
 
 export type Route =
   | { name: 'home' }
-  | { name: 'unit'; unitId: string }
-  | { name: 'learn'; unitId: string; index: number }
+  | { name: 'scene'; sceneId: string }
+  | { name: 'learnWords'; sceneId: string; index: number }
+  | { name: 'learnSentences'; sceneId: string; index: number }
   | { name: 'practice'; title: string; ids: string[]; back: Route }
+  | { name: 'shadowing'; sceneId: string }
   | { name: 'hangul' }
+  | { name: 'grammar' }
+  | { name: 'grammarTopic'; topicId: string; back: Route }
 
 export type Nav = (r: Route) => void
 
@@ -22,6 +30,8 @@ export default function App() {
     window.scrollTo(0, 0)
     setRoute(r)
   }
+  /** 今いる画面から文法資料のトピックへ（戻ると元の画面へ） */
+  const openTopic = (topicId: string) => nav({ name: 'grammarTopic', topicId, back: route })
   const { quiet } = store.data.settings
 
   return (
@@ -40,9 +50,12 @@ export default function App() {
       </header>
       <main>
         {route.name === 'home' && <Home store={store} nav={nav} />}
-        {route.name === 'unit' && <UnitScreen store={store} nav={nav} unitId={route.unitId} />}
-        {route.name === 'learn' && (
-          <Learn store={store} nav={nav} unitId={route.unitId} index={route.index} />
+        {route.name === 'scene' && <SceneScreen store={store} nav={nav} sceneId={route.sceneId} />}
+        {route.name === 'learnWords' && (
+          <WordLearn store={store} nav={nav} sceneId={route.sceneId} index={route.index} openTopic={openTopic} />
+        )}
+        {route.name === 'learnSentences' && (
+          <SentenceLearn store={store} nav={nav} sceneId={route.sceneId} index={route.index} openTopic={openTopic} />
         )}
         {route.name === 'practice' && (
           <Practice
@@ -54,7 +67,12 @@ export default function App() {
             back={route.back}
           />
         )}
+        {route.name === 'shadowing' && <Shadowing key={route.sceneId} store={store} nav={nav} sceneId={route.sceneId} />}
         {route.name === 'hangul' && <HangulChart nav={nav} />}
+        {route.name === 'grammar' && <GrammarIndex nav={nav} />}
+        {route.name === 'grammarTopic' && (
+          <GrammarTopicScreen store={store} nav={nav} topicId={route.topicId} back={route.back} />
+        )}
       </main>
     </div>
   )

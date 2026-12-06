@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { Nav, Route } from '../App'
-import PhraseDetail from '../components/PhraseDetail'
-import { allPhrases, findPhrase, unitOf, type Phrase } from '../data/units'
-import { canRecognize, listenOnce, similarity } from '../lib/speech'
+import SentenceCard from '../components/SentenceCard'
+import WordCard from '../components/WordCard'
+import { findItem, findSentence, scenes, siblings, type Item } from '../data/scenes'
+import { RATES, canRecognize, listenOnce, similarity, speak } from '../lib/speech'
 import type { AppStore, Grade } from '../lib/store'
 
 function shuffle<T>(a: T[]): T[] {
@@ -37,7 +38,14 @@ export default function Practice({
   const quiet = store.data.settings.quiet
 
   const done = pos >= queue.length
-  const phrase = done ? undefined : findPhrase(queue[pos])
+  const phrase = done ? undefined : findItem(queue[pos])
+
+  const reveal = (ok: boolean | null) => {
+    if (!phrase) return
+    setQuizResult(ok)
+    setPhase('answer')
+    speak(phrase.ko, { rate: RATES[store.data.settings.speed] })
+  }
 
   const onGrade = (g: Grade) => {
     if (!phrase) return
@@ -90,7 +98,7 @@ export default function Practice({
       <div className="muted small">{title}</div>
 
       <div className="card prompt-card">
-        <div className="prompt-label">韓国語で言うと？</div>
+        <div className="prompt-label">{phrase.kind === 'word' ? '単語' : '例文'}：韓国語で言うと？</div>
         <div className="ja-big">{phrase.ja}</div>
         {phrase.note && <div className="note">{phrase.note}</div>}
       </div>
@@ -100,13 +108,10 @@ export default function Practice({
           <QuietQuiz
             key={`${pos}-${phrase.id}`}
             phrase={phrase}
-            onChecked={(ok) => {
-              setQuizResult(ok)
-              setPhase('answer')
-            }}
+            onChecked={(ok) => reveal(ok)}
           />
         ) : (
-          <SpeakAsk key={`${pos}-${phrase.id}`} phrase={phrase} onReveal={() => setPhase('answer')} />
+          <SpeakAsk key={`${pos}-${phrase.id}`} phrase={phrase} onReveal={() => reveal(null)} />
         ))}
 
       {phase === 'answer' && (
@@ -114,7 +119,7 @@ export default function Practice({
           {quizResult !== null && (
             <div className={`result ${quizResult ? 'ok' : 'ng'}`}>{quizResult ? '正解！' : 'おしい！正解はこちら'}</div>
           )}
-          <PhraseDetail phrase={phrase} settings={store.data.settings} showJa={false} showNote={false} defaultOpen={false} />
+          <Answer item={phrase} store={store} />
           <div className="prompt-label center">言えましたか？</div>
           <div className="grade-row">
             <button className="btn grade again" onClick={() => onGrade('again')}>
@@ -134,7 +139,7 @@ export default function Practice({
 }
 
 /** 声出しモード：話してから答えを見る（対応ブラウザでは音声認識で一致度を表示） */
-function SpeakAsk({ phrase, onReveal }: { phrase: Phrase; onReveal: () => void }) {
+function SpeakAsk({ phrase, onReveal }: { phrase: Item; onReveal: () => void }) {
   const [state, setState] = useState<'idle' | 'listening' | 'heard' | 'error'>('idle')
   const [heard, setHeard] = useState('')
   const [score, setScore] = useState(0)
@@ -185,20 +190,18 @@ function SpeakAsk({ phrase, onReveal }: { phrase: Phrase; onReveal: () => void }
 }
 
 /** 静かモード：単語タイルを並べる（1語のフレーズは4択） */
-function QuietQuiz({ phrase, onChecked }: { phrase: Phrase; onChecked: (ok: boolean) => void }) {
+function QuietQuiz({ phrase, onChecked }: { phrase: Item; onChecked: (ok: boolean) => void }) {
   const answer = tokens(phrase.ko)
   const useTiles = answer.length >= 2
 
   const pool = useMemo(() => {
-    const unit = unitOf(phrase.id)
-    const others = (unit?.phrases ?? allPhrases).filter((p) => p.id !== phrase.id)
+    const others = siblings(phrase.id)
     const extra = shuffle([...new Set(others.flatMap((p) => tokens(p.ko)))].filter((t) => !answer.includes(t))).slice(0, 2)
     return shuffle([...answer, ...extra]).map((t, i) => ({ t, i }))
   }, [phrase.id])
 
   const choices = useMemo(() => {
-    const unit = unitOf(phrase.id)
-    const others = shuffle((unit?.phrases ?? allPhrases).filter((p) => p.id !== phrase.id)).slice(0, 3)
+    const others = shuffle(siblings(phrase.id)).slice(0, 3)
     return shuffle([phrase, ...others])
   }, [phrase.id])
 
@@ -250,4 +253,15 @@ function QuietQuiz({ phrase, onChecked }: { phrase: Phrase; onChecked: (ok: bool
       </button>
     </div>
   )
+}
+
+/** 答えの表示：例文は文法ポイントつきのカード、単語は大きなカード */
+function Answer({ item, store }: { item: Item; store: AppStore }) {
+  const { settings } = store.data
+  if (item.kind === 'sentence') {
+    const sentence = findSentence(item.id)
+    if (sentence) return <SentenceCard sentence={sentence} settings={settings} big showJa={false} />
+  }
+  const word = scenes.flatMap((s) => s.words).find((w) => w.id === item.id)
+  return <WordCard word={word ?? item} settings={settings} showJa={false} showNote={false} autoPlay={false} />
 }

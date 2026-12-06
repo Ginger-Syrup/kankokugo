@@ -17,7 +17,7 @@ export default function SoundTest() {
     add(info.ko.length ? `韓国語の声: ${info.ko.join(', ')}` : '× 韓国語の声が見つからない')
     add('再生を開始…')
     const timer = setTimeout(() => add('× 3秒たっても再生が始まらない'), 3000)
-    speak('안녕하세요', false, {
+    speak('안녕하세요', {
       onStart: () => {
         clearTimeout(timer)
         add('○ 再生が始まった（聞こえなければ消音スイッチや音量を確認）')

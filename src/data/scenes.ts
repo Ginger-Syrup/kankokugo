@@ -1,0 +1,409 @@
+/** 例文の中でタップすると解説が出る部分 */
+export type GrammarPoint = {
+  /** ko の中の該当部分。points は文中の出現順に並べる（前から順に探す） */
+  match: string
+  title: string
+  body: string
+  /** 文法資料のトピックid（src/data/grammar.ts） */
+  ref?: string
+}
+
+export type Sentence = { id: string; ko: string; kana: string; ja: string; points?: GrammarPoint[] }
+
+export type VocabWord = {
+  id: string
+  ko: string
+  kana: string
+  ja: string
+  note?: string
+  grammar?: { title: string; body: string }
+  examples: [Sentence, Sentence]
+}
+
+export type DialogueLine = { speaker: 'A' | 'B'; ko: string; kana: string; ja: string }
+
+export type Scene = {
+  id: string
+  title: string
+  description: string
+  words: VocabWord[]
+  dialogue: DialogueLine[]
+}
+
+// ---- よく使う文法ポイント ----
+const P = {
+  jeo: { match: '저', title: '저：私（丁寧）', body: '目上や初対面の人に使う「私」。親しい相手には 나。', ref: 'pronoun-personal' },
+  neun: { match: '는', title: '는：〜は', body: 'パッチム（下の子音）がない語には 는、ある語には 은 が付く。저＋는 → 저는。', ref: 'particle-eun-neun' },
+  do: { match: '도', title: '도：〜も', body: '名詞の後ろに付けて「〜も」。저＋도 → 저도（私も）。', ref: 'particle-do' },
+  yeyo: { match: '예요', title: '예요：〜です', body: 'パッチムがない名詞には 예요、ある名詞には 이에요 を付ける。다나카＋예요。', ref: 'conj-copula' },
+  imnida: { match: '입니다', title: '입니다：〜です（かしこまった形）', body: '名詞に付ける「〜です」の一番丁寧な形。自己紹介や接客で使う。', ref: 'conj-copula' },
+  seumnida: { match: '습니다', title: '-습니다：かしこまった丁寧語尾', body: 'パッチムのある語幹には 습니다、ない語幹には ㅂ니다。먹다 → 먹습니다。', ref: 'conj-hamnida' },
+  past: { match: '었', title: '-었-：過去', body: '語幹に 았/었 を挟むと過去形。먹다 → 먹었습니다（食べました）。', ref: 'conj-past' },
+  nim: { match: '님', title: '님：〜様', body: '職業や肩書きに付けて敬意を表す。선생님（先生）、사장님（社長・店主）。' },
+  seyo: { match: '세요', title: '-세요：〜してください／〜なさいます', body: '尊敬の 시 ＋ 어요 がまとまった形。가다 → 가세요（行ってください）。', ref: 'conj-honorific' },
+}
+
+export const scenes: Scene[] = [
+  {
+    id: 'greeting',
+    title: 'あいさつ',
+    description: '出会いから別れまでの基本のひとこと',
+    words: [
+      {
+        id: 'greeting-01',
+        ko: '안녕하세요',
+        kana: 'アンニョンハセヨ',
+        ja: 'こんにちは',
+        note: '朝・昼・夜いつでも使える基本のあいさつ。',
+        grammar: {
+          title: '-세요：ていねいな言い方',
+          body: '안녕（安寧＝元気・無事）＋하세요（〜でいらっしゃいます）。直訳すると「お元気でいらっしゃいますか」。',
+        },
+        examples: [
+          {
+            id: 'greeting-01-ex1',
+            ko: '안녕하세요, 저는 다나카예요.',
+            kana: 'アンニョンハセヨ、チョヌン タナカエヨ',
+            ja: 'こんにちは、私は田中です。',
+            points: [P.jeo, P.neun, P.yeyo],
+          },
+          {
+            id: 'greeting-01-ex2',
+            ko: '선생님, 안녕하세요?',
+            kana: 'ソンセンニム、アンニョンハセヨ',
+            ja: '先生、こんにちは。',
+            points: [P.nim],
+          },
+        ],
+      },
+      {
+        id: 'greeting-02',
+        ko: '안녕히 가세요',
+        kana: 'アンニョンイ カセヨ',
+        ja: 'さようなら（去る人に）',
+        note: '相手が帰るとき、見送る側が言う。',
+        grammar: {
+          title: '去る人と残る人で言い分ける',
+          body: '相手が去る → 가세요（行ってください）。自分が去って相手が残る → 계세요（いてください）。',
+        },
+        examples: [
+          {
+            id: 'greeting-02-ex1',
+            ko: '조심해서 안녕히 가세요.',
+            kana: 'チョシメソ アンニョンイ カセヨ',
+            ja: '気をつけてお帰りください。',
+            points: [
+              { match: '해서', title: '-아서／어서：〜して', body: '前の動作に続けて次を言う形。조심하다（気をつける）→ 조심해서（気をつけて）。하다 は 해서 になる。', ref: 'conj-aseo' },
+              P.seyo,
+            ],
+          },
+          {
+            id: 'greeting-02-ex2',
+            ko: '내일 봐요. 안녕히 가세요.',
+            kana: 'ネイル バヨ。アンニョンイ カセヨ',
+            ja: 'また明日。さようなら。',
+            points: [
+              { match: '봐요', title: '봐요：会いましょう', body: '보다（見る・会う）＋아요 → 보아요 が縮まって 봐요。「また明日ね」の決まり文句。', ref: 'conj-haeyo' },
+              P.seyo,
+            ],
+          },
+        ],
+      },
+      {
+        id: 'greeting-03',
+        ko: '안녕히 계세요',
+        kana: 'アンニョンイ ケセヨ',
+        ja: 'さようなら（残る人に）',
+        note: '自分が店や家を出るとき、残る相手に言う。',
+        grammar: {
+          title: '去る人と残る人で言い分ける',
+          body: '相手が去る → 가세요（行ってください）。自分が去って相手が残る → 계세요（いてください）。',
+        },
+        examples: [
+          {
+            id: 'greeting-03-ex1',
+            ko: '잘 먹었습니다. 안녕히 계세요.',
+            kana: 'チャル モゴッスムニダ。アンニョンイ ケセヨ',
+            ja: 'ごちそうさまでした。さようなら。',
+            points: [P.past, P.seumnida],
+          },
+          {
+            id: 'greeting-03-ex2',
+            ko: '사장님, 안녕히 계세요.',
+            kana: 'サジャンニム、アンニョンイ ケセヨ',
+            ja: '（お店の）ご主人、さようなら。',
+            points: [P.nim],
+          },
+        ],
+      },
+      {
+        id: 'greeting-04',
+        ko: '감사합니다',
+        kana: 'カムサハムニダ',
+        ja: 'ありがとうございます',
+        grammar: {
+          title: '-ㅂ니다／-습니다：かしこまった丁寧形',
+          body: '감사（感謝）＋합니다（します）。接客・初対面などで使う一番丁寧な語尾。',
+        },
+        examples: [
+          {
+            id: 'greeting-04-ex1',
+            ko: '도와주셔서 감사합니다.',
+            kana: 'トワジュショソ カムサハムニダ',
+            ja: '手伝ってくださってありがとうございます。',
+            points: [
+              { match: '주셔서', title: '-아 주셔서：〜してくださって', body: '돕다（手伝う）→ 도와（手伝って）＋주시다（くださる）＋어서（〜して）。お礼の理由を言うときの定番。', ref: 'conj-aseo' },
+              { match: '합니다', title: '합니다：します', body: '하다（する）のかしこまった丁寧形。', ref: 'conj-hamnida' },
+            ],
+          },
+          {
+            id: 'greeting-04-ex2',
+            ko: '선물 정말 감사합니다.',
+            kana: 'ソンムル チョンマル カムサハムニダ',
+            ja: 'プレゼント、本当にありがとうございます。',
+            points: [{ match: '정말', title: '정말：本当に', body: '強調の副詞。会話では 진짜（マジで）もよく使う。' }],
+          },
+        ],
+      },
+      {
+        id: 'greeting-05',
+        ko: '죄송합니다',
+        kana: 'チェソンハムニダ',
+        ja: '申し訳ありません',
+        grammar: {
+          title: '名詞＋하다＝〜する',
+          body: '죄송（恐縮）＋하다。감사하다、공부하다（勉強する）のように、名詞に 하다 を付けると動詞・形容詞になる。',
+        },
+        examples: [
+          {
+            id: 'greeting-05-ex1',
+            ko: '늦어서 죄송합니다.',
+            kana: 'ヌジョソ チェソンハムニダ',
+            ja: '遅れてすみません。',
+            points: [
+              { match: '어서', title: '-아서／어서：〜なので（理由）', body: '늦다（遅れる）＋어서 → 늦어서（遅れて）。謝る理由・お礼の理由によく使う。', ref: 'conj-aseo' },
+            ],
+          },
+          {
+            id: 'greeting-05-ex2',
+            ko: '죄송합니다, 잠깐만요.',
+            kana: 'チェソンハムニダ、チャムカンマニョ',
+            ja: 'すみません、ちょっと待ってください。',
+            points: [
+              { match: '만요', title: '만＋요：〜だけ（です）', body: '잠깐（少しの間）＋만（だけ）＋요（丁寧）。「ちょっとだけ（待って）」の意味の決まり文句。' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'greeting-06',
+        ko: '괜찮아요',
+        kana: 'ケンチャナヨ',
+        ja: '大丈夫です',
+        note: '語尾を上げると「大丈夫ですか？」になる。',
+        grammar: {
+          title: '-아요／-어요：やわらかい丁寧形',
+          body: '日常会話で一番よく使う丁寧語尾。同じ形のまま、語尾を上げれば疑問文になる。',
+        },
+        examples: [
+          {
+            id: 'greeting-06-ex1',
+            ko: '괜찮아요? 많이 아파요?',
+            kana: 'ケンチャナヨ？ マニ アパヨ？',
+            ja: '大丈夫ですか？とても痛いですか？',
+            points: [
+              { match: '아요', title: '-아요？：〜ですか', body: '해요体は語尾を上げるだけで疑問文になる。괜찮다 → 괜찮아요？', ref: 'conj-haeyo' },
+              { match: '아파요', title: '아파요：痛いです（ㅡ脱落）', body: '아프다（痛い）は語幹の ㅡ が落ちて 아파요 になる。바쁘다 → 바빠요（忙しいです）も同じ。', ref: 'conj-irregular' },
+            ],
+          },
+          {
+            id: 'greeting-06-ex2',
+            ko: '네, 저는 괜찮아요.',
+            kana: 'ネ、チョヌン ケンチャナヨ',
+            ja: 'はい、私は大丈夫です。',
+            points: [P.jeo, P.neun],
+          },
+        ],
+      },
+      {
+        id: 'greeting-07',
+        ko: '처음 뵙겠습니다',
+        kana: 'チョウム ペプケッスムニダ',
+        ja: 'はじめまして',
+        grammar: {
+          title: '-겠-：控えめな気持ち',
+          body: '처음（初めて）＋뵙다（お目にかかる）＋겠＋습니다。겠 は話し手の意志や控えめな気持ちを表す。',
+        },
+        examples: [
+          {
+            id: 'greeting-07-ex1',
+            ko: '처음 뵙겠습니다. 김민수입니다.',
+            kana: 'チョウム ペプケッスムニダ。キムミンスイムニダ',
+            ja: 'はじめまして。キム・ミンスです。',
+            points: [
+              { match: '겠', title: '-겠-：控えめな気持ち', body: '「お目にかかります」を控えめに言う。잘 먹겠습니다（いただきます）の 겠 と同じ。' },
+              P.imnida,
+            ],
+          },
+          {
+            id: 'greeting-07-ex2',
+            ko: '처음 뵙겠습니다. 잘 부탁드립니다.',
+            kana: 'チョウム ペプケッスムニダ。チャル プタットゥリムニダ',
+            ja: 'はじめまして。よろしくお願いします。',
+            points: [
+              { match: '부탁드립니다', title: '부탁드립니다：お願いいたします', body: '부탁（お願い）＋드리다（差し上げる＝謙譲）＋ㅂ니다。잘 부탁드립니다 で「よろしくお願いします」。', ref: 'conj-hamnida' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'greeting-08',
+        ko: '만나서 반가워요',
+        kana: 'マンナソ パンガウォヨ',
+        ja: 'お会いできてうれしいです',
+        grammar: {
+          title: '-아서／-어서：〜して（理由）',
+          body: '만나다（会う）＋아서 → 만나서（会えて）。반갑다（会えてうれしい）→ 반가워요。',
+        },
+        examples: [
+          {
+            id: 'greeting-08-ex1',
+            ko: '저도 만나서 반가워요.',
+            kana: 'チョド マンナソ パンガウォヨ',
+            ja: '私もお会いできてうれしいです。',
+            points: [
+              P.do,
+              { match: '서', title: '-아서：〜して（理由）', body: '만나다＋아서 → 만나서。語幹が ㅏ で終わると 아 が重なって消える。', ref: 'conj-aseo' },
+              { match: '워요', title: '반가워요：ㅂ変則', body: '반갑다 の ㅂ が 우 に変わり、어요 と合わさって 반가워요。고맙다 → 고마워요 も同じ。', ref: 'conj-irregular' },
+            ],
+          },
+          {
+            id: 'greeting-08-ex2',
+            ko: '다시 만나서 반가워요.',
+            kana: 'タシ マンナソ パンガウォヨ',
+            ja: 'また会えてうれしいです。',
+            points: [
+              { match: '워요', title: '반가워요：ㅂ変則', body: '반갑다 の ㅂ が 우 に変わり、어요 と合わさって 반가워요。', ref: 'conj-irregular' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'greeting-09',
+        ko: '잘 먹겠습니다',
+        kana: 'チャル モッケッスムニダ',
+        ja: 'いただきます',
+        note: '食べ終わったら 잘 먹었습니다（ごちそうさまでした）。',
+        grammar: {
+          title: '잘＋動詞：しっかり〜する',
+          body: '잘（よく・しっかり）＋먹다（食べる）＋겠습니다。「しっかりいただきます」の意味。',
+        },
+        examples: [
+          {
+            id: 'greeting-09-ex1',
+            ko: '와, 맛있겠다! 잘 먹겠습니다.',
+            kana: 'ワ、マシッケッタ！ チャル モッケッスムニダ',
+            ja: 'わあ、おいしそう！いただきます。',
+            points: [
+              { match: '겠다', title: '-겠다：〜そう（推量）', body: '見た感じから推し量る「〜そう」。맛있다（おいしい）→ 맛있겠다（おいしそう）。独り言なので丁寧語尾なし。' },
+            ],
+          },
+          {
+            id: 'greeting-09-ex2',
+            ko: '잘 먹었습니다. 정말 맛있었어요.',
+            kana: 'チャル モゴッスムニダ。チョンマル マシッソッソヨ',
+            ja: 'ごちそうさまでした。本当においしかったです。',
+            points: [
+              P.past,
+              { match: '었어요', title: '-었어요：〜でした（過去・해요体）', body: '맛있다 → 맛있었어요（おいしかったです）。過去の 었 ＋ 어요。', ref: 'conj-past' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'greeting-10',
+        ko: '또 만나요',
+        kana: 'ト マンナヨ',
+        ja: 'また会いましょう',
+        grammar: {
+          title: '-아요／-어요は勧誘にも使える',
+          body: '또（また）＋만나요。同じ形が文脈で「〜します」「〜しますか？」「〜しましょう」になる。',
+        },
+        examples: [
+          {
+            id: 'greeting-10-ex1',
+            ko: '주말에 또 만나요.',
+            kana: 'チュマレ ト マンナヨ',
+            ja: '週末にまた会いましょう。',
+            points: [
+              { match: '에', title: '에：〜に（時間）', body: '時間や場所に付けて「〜に」。주말（週末）＋에。', ref: 'particle-e' },
+              { match: '만나요', title: '만나요：会いましょう', body: '해요体は勧誘「〜しましょう」にも使える。', ref: 'conj-haeyo' },
+            ],
+          },
+          {
+            id: 'greeting-10-ex2',
+            ko: '다음에 카페에서 또 만나요.',
+            kana: 'タウメ カペエソ ト マンナヨ',
+            ja: '今度カフェでまた会いましょう。',
+            points: [
+              { match: '에', title: '다음에：今度', body: '다음（次）＋에（〜に）で「今度」。', ref: 'particle-e' },
+              { match: '에서', title: '에서：〜で（場所）', body: '動作をする場所に付けて「〜で」。카페에서（カフェで）。', ref: 'particle-eseo' },
+            ],
+          },
+        ],
+      },
+    ],
+    dialogue: [
+      { speaker: 'A', ko: '안녕하세요. 처음 뵙겠습니다.', kana: 'アンニョンハセヨ。チョウム ペプケッスムニダ', ja: 'こんにちは。はじめまして。' },
+      { speaker: 'B', ko: '안녕하세요. 저는 김민수예요.', kana: 'アンニョンハセヨ。チョヌン キムミンスエヨ', ja: 'こんにちは。私はキム・ミンスです。' },
+      { speaker: 'A', ko: '저는 다나카예요. 만나서 반가워요.', kana: 'チョヌン タナカエヨ。マンナソ パンガウォヨ', ja: '私は田中です。お会いできてうれしいです。' },
+      { speaker: 'B', ko: '저도 만나서 반가워요.', kana: 'チョド マンナソ パンガウォヨ', ja: '私もお会いできてうれしいです。' },
+      { speaker: 'A', ko: '아, 죄송합니다. 이제 가야 해요.', kana: 'ア、チェソンハムニダ。イジェ カヤ ヘヨ', ja: 'あ、すみません。もう行かないと。' },
+      { speaker: 'B', ko: '괜찮아요. 또 만나요.', kana: 'ケンチャナヨ。ト マンナヨ', ja: '大丈夫です。また会いましょう。' },
+      { speaker: 'A', ko: '네, 감사합니다. 안녕히 계세요.', kana: 'ネ、カムサハムニダ。アンニョンイ ケセヨ', ja: 'はい、ありがとうございます。さようなら。' },
+      { speaker: 'B', ko: '안녕히 가세요.', kana: 'アンニョンイ カセヨ', ja: 'さようなら。' },
+    ],
+  },
+]
+
+// ---- 練習・復習用の共通形 ----
+
+export type Item = {
+  id: string
+  kind: 'word' | 'sentence'
+  sceneId: string
+  ko: string
+  kana: string
+  ja: string
+  note?: string
+}
+
+export const allItems: Item[] = scenes.flatMap((s) => [
+  ...s.words.map((w): Item => ({ id: w.id, kind: 'word', sceneId: s.id, ko: w.ko, kana: w.kana, ja: w.ja, note: w.note })),
+  ...s.words.flatMap((w) =>
+    w.examples.map((e): Item => ({ id: e.id, kind: 'sentence', sceneId: s.id, ko: e.ko, kana: e.kana, ja: e.ja })),
+  ),
+])
+
+const itemMap = new Map(allItems.map((i) => [i.id, i]))
+
+export function findItem(id: string): Item | undefined {
+  return itemMap.get(id)
+}
+
+/** 同じシーン・同じ種類のほかの項目（選択肢やタイルのダミー用） */
+export function siblings(id: string): Item[] {
+  const it = itemMap.get(id)
+  if (!it) return []
+  return allItems.filter((x) => x.id !== id && x.sceneId === it.sceneId && x.kind === it.kind)
+}
+
+export function sceneSentences(scene: Scene): Sentence[] {
+  return scene.words.flatMap((w) => w.examples)
+}
+
+const sentenceMap = new Map(scenes.flatMap((s) => sceneSentences(s)).map((x) => [x.id, x]))
+
+export function findSentence(id: string): Sentence | undefined {
+  return sentenceMap.get(id)
+}

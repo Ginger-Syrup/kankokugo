@@ -7,7 +7,7 @@ import {
   tenseConsonants,
   type Jamo,
 } from '../data/hangul'
-import { speak } from '../lib/speech'
+import { RATES, speak } from '../lib/speech'
 
 function Grid({ title, items }: { title: string; items: Jamo[] }) {
   return (
@@ -15,7 +15,7 @@ function Grid({ title, items }: { title: string; items: Jamo[] }) {
       <h2 className="section-title">{title}</h2>
       <div className="jamo-grid">
         {items.map((j) => (
-          <button key={j.jamo} className="jamo" onClick={() => speak(j.sample, true)}>
+          <button key={j.jamo} className="jamo" onClick={() => speak(j.sample, { rate: RATES.slow })}>
             <span className="jamo-char">{j.jamo}</span>
             <span className="jamo-sample">{j.sample}</span>
             <span className="jamo-kana">{j.kana}</span>

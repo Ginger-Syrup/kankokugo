@@ -1,13 +1,13 @@
 import type { Nav } from '../App'
 import SoundTest from '../components/SoundTest'
-import { allPhrases, units } from '../data/units'
+import { allItems, scenes } from '../data/scenes'
 import { isDue, type AppStore } from '../lib/store'
 
 export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
   const { cards, streak, settings } = store.data
-  const dueIds = allPhrases.filter((p) => isDue(cards[p.id])).map((p) => p.id)
-  const learned = allPhrases.filter((p) => (cards[p.id]?.level ?? 0) >= 2).length
-  const started = allPhrases.filter((p) => cards[p.id]).length
+  const dueIds = allItems.filter((it) => isDue(cards[it.id])).map((it) => it.id)
+  const learned = allItems.filter((it) => (cards[it.id]?.level ?? 0) >= 2).length
+  const started = allItems.filter((it) => cards[it.id]).length
 
   const y = new Date(Date.now() - 86400000)
   const t = new Date()
@@ -34,33 +34,43 @@ export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
       <button
         className="btn primary big"
         disabled={dueIds.length === 0}
-        onClick={() =>
-          nav({ name: 'practice', title: '今日の復習', ids: dueIds, back: { name: 'home' } })
-        }
+        onClick={() => nav({ name: 'practice', title: '今日の復習', ids: dueIds, back: { name: 'home' } })}
       >
         今日の復習 {dueIds.length > 0 ? `（${dueIds.length}）` : '— なし'}
       </button>
 
-      <h2 className="section-title">場面で学ぶ</h2>
+      <h2 className="section-title">シーンで学ぶ</h2>
       <div className="stack">
-        {units.map((u) => {
-          const done = u.phrases.filter((p) => cards[p.id]).length
+        {scenes.map((s) => {
+          const words = s.words.filter((w) => cards[w.id]).length
+          const sentences = s.words.flatMap((w) => w.examples).filter((e) => cards[e.id]).length
+          const shadow = store.data.shadowing[s.id] ?? 0
           return (
-            <button key={u.id} className="card unit-card" onClick={() => nav({ name: 'unit', unitId: u.id })}>
+            <button key={s.id} className="card unit-card" onClick={() => nav({ name: 'scene', sceneId: s.id })}>
               <div>
-                <div className="unit-title">{u.title}</div>
-                <div className="muted">{u.description}</div>
+                <div className="unit-title">{s.title}</div>
+                <div className="muted">{s.description}</div>
+                <div className="step-dots">
+                  <span className={words === s.words.length ? 'done' : ''}>単語</span>
+                  <span className={sentences === s.words.length * 2 ? 'done' : ''}>例文</span>
+                  <span className={shadow > 0 ? 'done' : ''}>シャドーイング</span>
+                </div>
               </div>
-              <div className="progress-ring">
-                {done}/{u.phrases.length}
-              </div>
+              <span className="chev">›</span>
             </button>
           )
         })}
-        <div className="card muted coming">ほかの場面（カフェ、買い物、道を聞く…）は準備中</div>
+        <div className="card muted coming">ほかのシーン（カフェ、買い物、道を聞く…）は準備中</div>
       </div>
 
       <h2 className="section-title">ツール・設定</h2>
+      <button className="card unit-card" onClick={() => nav({ name: 'grammar' })}>
+        <div>
+          <div className="unit-title">文法資料</div>
+          <div className="muted">助詞・代名詞・活用のまとめ</div>
+        </div>
+        <span className="chev">›</span>
+      </button>
       <button className="card unit-card" onClick={() => nav({ name: 'hangul' })}>
         <div>
           <div className="unit-title">ハングル文字表</div>
@@ -72,22 +82,14 @@ export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
         <label>
           <input
             type="checkbox"
-            checked={settings.showKana}
-            onChange={(e) => store.setSettings({ showKana: e.target.checked })}
-          />
-          カナ読みを表示
-        </label>
-        <label>
-          <input
-            type="checkbox"
             checked={settings.autoPlay}
             onChange={(e) => store.setSettings({ autoPlay: e.target.checked })}
           />
-          フレーズ表示時に自動で音声再生
+          表示したときに自動で音声再生
         </label>
         <SoundTest />
         <p className="muted small">
-          右上のボタンで「声出し」と「静か」を切り替え。静かモードでは話す代わりに単語を並べて練習します。
+          右上のボタンで「声出し」と「静か」を切り替え。静かモードでは話す代わりに単語を並べたり選んだりして練習します。読み・訳の表示と音声の速さは、学習画面の上のボタンで切り替えられます。
         </p>
       </div>
     </div>

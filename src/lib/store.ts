@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Speed } from './speech'
 
 export type Grade = 'again' | 'hard' | 'good'
 
@@ -13,13 +14,17 @@ export type Settings = {
   /** 静かモード：発話の代わりにタイル並べ替えで練習 */
   quiet: boolean
   showKana: boolean
+  showJa: boolean
   autoPlay: boolean
+  speed: Speed
 }
 
 export type AppData = {
   cards: Record<string, CardState>
   settings: Settings
   streak: { lastDay: string; count: number }
+  /** シーンごとのシャドーイング完了回数 */
+  shadowing: Record<string, number>
 }
 
 const KEY = 'hanmadi-v1'
@@ -29,8 +34,9 @@ const INTERVALS = [1, 2, 4, 7, 15, 30, 60]
 
 const initial: AppData = {
   cards: {},
-  settings: { quiet: false, showKana: true, autoPlay: true },
+  settings: { quiet: false, showKana: true, showJa: true, autoPlay: true, speed: 'normal' },
   streak: { lastDay: '', count: 0 },
+  shadowing: {},
 }
 
 function load(): AppData {
@@ -114,7 +120,15 @@ export function useAppData() {
     setData((d) => ({ ...d, settings: { ...d.settings, ...patch } }))
   }, [])
 
-  return { data, markSeen, grade, setSettings }
+  const markShadowed = useCallback((sceneId: string) => {
+    setData((d) => ({
+      ...d,
+      shadowing: { ...d.shadowing, [sceneId]: (d.shadowing[sceneId] ?? 0) + 1 },
+      streak: bumpStreak(d.streak),
+    }))
+  }, [])
+
+  return { data, markSeen, grade, setSettings, markShadowed }
 }
 
 export type AppStore = ReturnType<typeof useAppData>
