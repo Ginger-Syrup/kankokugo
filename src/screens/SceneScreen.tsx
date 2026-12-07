@@ -1,5 +1,5 @@
 import type { Nav } from '../App'
-import { scenes, sceneSentences } from '../data/scenes'
+import { keySentences, scenes } from '../data/scenes'
 import type { AppStore } from '../lib/store'
 
 export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; nav: Nav; sceneId: string }) {
@@ -7,7 +7,7 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
   const { cards } = store.data
   const back = { name: 'scene', sceneId } as const
 
-  const sentences = sceneSentences(scene)
+  const sentences = keySentences(scene)
   const seenWords = scene.words.filter((w) => cards[w.id]).map((w) => w.id)
   const seenSentences = sentences.filter((s) => cards[s.id]).map((s) => s.id)
   const solid = (ids: string[]) => ids.filter((id) => (cards[id]?.level ?? 0) >= 2).length
@@ -49,7 +49,7 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
         <div className="step-head">
           <span className="step-no">2</span>
           <div>
-            <div className="unit-title">例文 {seenSentences.length === sentences.length && '✓'}</div>
+            <div className="unit-title">例文（重要文{sentences.length}選） {seenSentences.length === sentences.length && '✓'}</div>
             <div className="muted small">
               見た {seenSentences.length}/{sentences.length}・定着 {solid(sentences.map((s) => s.id))}
             </div>

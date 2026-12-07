@@ -1,6 +1,7 @@
 import type { RelatedWord } from '../data/scenes'
 import { RATES, speak } from '../lib/speech'
 import type { Settings } from '../lib/store'
+import TapReveal from './TapReveal'
 
 const LABEL = { syn: '類義語', ant: '対義語' } as const
 
@@ -16,8 +17,12 @@ export default function RelatedWords({ items, settings }: { items?: RelatedWord[
             <span className={`related-tag ${r.type}`}>{LABEL[r.type]}</span>
             <span className="related-body">
               <span className="related-ko">{r.ko}</span>
-              <span className="related-kana">{r.kana}</span>
-              <span className="related-ja">{r.ja}</span>
+              <TapReveal className="related-kana" what="読み" label="タップで読み">
+                {r.kana}
+              </TapReveal>
+              <TapReveal className="related-ja" label="タップで訳">
+                {r.ja}
+              </TapReveal>
             </span>
             <button className="icon-play" aria-label="再生" onClick={() => speak(r.ko, { rate: RATES[settings.speed] })}>
               🗣️

@@ -73,10 +73,10 @@ export default function GrammarTopicScreen({
                   <button className="gex-ko" onClick={() => speak(e.ko, { rate: RATES[settings.speed] })}>
                     🗣️ {e.ko}
                   </button>
-                  <TapReveal className="gex-kana" what="読み" initialShown>
+                  <TapReveal className="gex-kana" what="読み">
                     {e.kana}
                   </TapReveal>
-                  <div className="gex-ja">{e.ja}</div>
+                  <TapReveal className="gex-ja">{e.ja}</TapReveal>
                 </li>
               ))}
             </ul>

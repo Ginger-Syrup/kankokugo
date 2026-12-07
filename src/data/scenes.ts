@@ -24,7 +24,16 @@ export type VocabWord = {
   examples: [Sentence, Sentence]
 }
 
-export type DialogueLine = { speaker: 'A' | 'B'; ko: string; kana: string; ja: string }
+/** 会話文の1行。key=true の行が「② 例文（重要文）」になる */
+export type DialogueLine = {
+  id: string
+  speaker: 'A' | 'B'
+  ko: string
+  kana: string
+  ja: string
+  key?: boolean
+  points?: GrammarPoint[]
+}
 
 export type Scene = {
   id: string
@@ -396,14 +405,90 @@ export const scenes: Scene[] = [
       },
     ],
     dialogue: [
-      { speaker: 'A', ko: '안녕하세요. 처음 뵙겠습니다.', kana: 'アンニョンハセヨ。チョウム ペプケッスムニダ', ja: 'こんにちは。はじめまして。' },
-      { speaker: 'B', ko: '안녕하세요. 저는 김민수예요.', kana: 'アンニョンハセヨ。チョヌン キムミンスエヨ', ja: 'こんにちは。私はキム・ミンスです。' },
-      { speaker: 'A', ko: '저는 다나카예요. 만나서 반가워요.', kana: 'チョヌン タナカエヨ。マンナソ パンガウォヨ', ja: '私は田中です。お会いできてうれしいです。' },
-      { speaker: 'B', ko: '저도 만나서 반가워요.', kana: 'チョド マンナソ パンガウォヨ', ja: '私もお会いできてうれしいです。' },
-      { speaker: 'A', ko: '아, 죄송합니다. 이제 가야 해요.', kana: 'ア、チェソンハムニダ。イジェ カヤ ヘヨ', ja: 'あ、すみません。もう行かないと。' },
-      { speaker: 'B', ko: '괜찮아요. 또 만나요.', kana: 'ケンチャナヨ。ト マンナヨ', ja: '大丈夫です。また会いましょう。' },
-      { speaker: 'A', ko: '네, 감사합니다. 안녕히 계세요.', kana: 'ネ、カムサハムニダ。アンニョンイ ケセヨ', ja: 'はい、ありがとうございます。さようなら。' },
-      { speaker: 'B', ko: '안녕히 가세요.', kana: 'アンニョンイ カセヨ', ja: 'さようなら。' },
+      {
+        id: 'greeting-d01', speaker: 'A', key: true,
+        ko: '안녕하세요. 처음 뵙겠습니다.', kana: 'アンニョンハセヨ。チョウム ペプケッスムニダ', ja: 'こんにちは。はじめまして。',
+        points: [
+          { match: '하세요', title: '안녕하세요：こんにちは', body: '안녕（元気）＋하세요（〜でいらっしゃいます）。朝・昼・夜いつでも使える。', ref: 'conj-honorific' },
+          { match: '겠', title: '-겠-：控えめな気持ち', body: '뵙다（お目にかかる）＋겠＋습니다。「お目にかかります」を控えめに言う。' },
+          P.seumnida,
+        ],
+      },
+      {
+        id: 'greeting-d02', speaker: 'B', key: true,
+        ko: '안녕하세요. 저는 김민수예요.', kana: 'アンニョンハセヨ。チョヌン キムミンスエヨ', ja: 'こんにちは。私はキム・ミンスです。',
+        points: [P.jeo, P.neun, P.yeyo],
+      },
+      {
+        id: 'greeting-d03', speaker: 'A', key: true,
+        ko: '저는 다나카예요. 만나서 반가워요.', kana: 'チョヌン タナカエヨ。マンナソ パンガウォヨ', ja: '私は田中です。お会いできてうれしいです。',
+        points: [
+          P.jeo, P.neun, P.yeyo,
+          { match: '서', title: '-아서：〜して（理由）', body: '만나다（会う）＋아서 → 만나서（会えて）。', ref: 'conj-aseo' },
+          { match: '워요', title: '반가워요：ㅂ変則', body: '반갑다 の ㅂ が 우 に変わり、어요 と合わさって 반가워요。', ref: 'conj-irregular' },
+        ],
+      },
+      {
+        id: 'greeting-d04', speaker: 'B', key: true,
+        ko: '저도 만나서 반가워요.', kana: 'チョド マンナソ パンガウォヨ', ja: '私もお会いできてうれしいです。',
+        points: [
+          P.do,
+          { match: '서', title: '-아서：〜して（理由）', body: '만나다＋아서 → 만나서。語幹が ㅏ で終わると 아 が重なって消える。', ref: 'conj-aseo' },
+          { match: '워요', title: '반가워요：ㅂ変則', body: '반갑다 → 반가워요。고맙다 → 고마워요 も同じ。', ref: 'conj-irregular' },
+        ],
+      },
+      {
+        id: 'greeting-d05', speaker: 'B', key: true,
+        ko: '다나카 씨는 한국어를 공부해요?', kana: 'タナカ ッシヌン ハングゴルル コンブヘヨ？', ja: '田中さんは韓国語を勉強しているんですか？',
+        points: [
+          { match: '씨', title: '씨：〜さん', body: '名前に付けて「〜さん」。韓国語では「あなた」の代わりに 名前＋씨 で呼ぶのが基本。', ref: 'pronoun-personal' },
+          P.neun,
+          { match: '를', title: '를：〜を', body: 'パッチムがない語には 를、ある語には 을。한국어＋를。', ref: 'particle-eul-reul' },
+          { match: '해요', title: '공부해요？：勉強していますか', body: '공부하다（勉強する）→ 공부해요。語尾を上げると疑問。現在形で「〜している」の意味も表す。', ref: 'conj-haeyo' },
+        ],
+      },
+      {
+        id: 'greeting-d06', speaker: 'A', key: true,
+        ko: '네, 조금요. 잘 부탁드립니다.', kana: 'ネ、チョグミョ。チャル プタットゥリムニダ', ja: 'はい、少しだけ。よろしくお願いします。',
+        points: [
+          { match: '요', title: '名詞・副詞＋요：丁寧にする', body: '조금（少し）に 요 を付けると丁寧な返事になる。短く答えるときの便利な形。' },
+          { match: '부탁드립니다', title: '부탁드립니다：お願いいたします', body: '부탁（お願い）＋드리다（差し上げる＝謙譲）＋ㅂ니다。잘 부탁드립니다 で「よろしくお願いします」。', ref: 'conj-hamnida' },
+        ],
+      },
+      {
+        id: 'greeting-d07', speaker: 'B', key: true,
+        ko: '저도 잘 부탁드려요.', kana: 'チョド チャル プタットゥリョヨ', ja: 'こちらこそよろしくお願いします。',
+        points: [
+          P.do,
+          { match: '드려요', title: '드려요：差し上げます（해요体）', body: '드리다＋어요 → 드려요。부탁드립니다 を少しやわらかくした形。', ref: 'conj-haeyo' },
+        ],
+      },
+      {
+        id: 'greeting-d08', speaker: 'A', key: true,
+        ko: '아, 죄송합니다. 이제 가야 해요.', kana: 'ア、チェソンハムニダ。イジェ カヤ ヘヨ', ja: 'あ、すみません。もう行かないと。',
+        points: [
+          { match: '합니다', title: '죄송합니다：申し訳ありません', body: '죄송（恐縮）＋합니다。かしこまった謝り方。軽く謝るなら 미안해요。', ref: 'conj-hamnida' },
+          { match: '이제', title: '이제：もう・そろそろ', body: '「今からは」「もう」の意味。이제 가야 해요 で「もう行かないと」。' },
+          { match: '야 해요', title: '-아야 해요：〜しなければなりません', body: '가다＋아야 해요 → 가야 해요（行かなければ）。義務や必要を表す。' },
+        ],
+      },
+      {
+        id: 'greeting-d09', speaker: 'B', key: true,
+        ko: '괜찮아요. 또 만나요.', kana: 'ケンチャナヨ。ト マンナヨ', ja: '大丈夫です。また会いましょう。',
+        points: [
+          { match: '아요', title: '-아요：〜です', body: '괜찮다（大丈夫だ）＋아요。日常会話の丁寧語尾。', ref: 'conj-haeyo' },
+          { match: '만나요', title: '만나요：会いましょう', body: '해요体は勧誘「〜しましょう」にも使える。', ref: 'conj-haeyo' },
+        ],
+      },
+      {
+        id: 'greeting-d10', speaker: 'A', key: true,
+        ko: '네, 감사합니다. 안녕히 계세요.', kana: 'ネ、カムサハムニダ。アンニョンイ ケセヨ', ja: 'はい、ありがとうございます。さようなら。',
+        points: [
+          { match: '합니다', title: '감사합니다：ありがとうございます', body: '감사（感謝）＋합니다（します）。', ref: 'conj-hamnida' },
+          { match: '계세요', title: '계세요：いてください', body: '있다（いる）の尊敬 계시다＋세요。自分が去るとき、残る人に言う。', ref: 'conj-honorific' },
+        ],
+      },
+      { id: 'greeting-d11', speaker: 'B', ko: '안녕히 가세요.', kana: 'アンニョンイ カセヨ', ja: 'さようなら。' },
     ],
   },
 ]
@@ -422,9 +507,7 @@ export type Item = {
 
 export const allItems: Item[] = scenes.flatMap((s) => [
   ...s.words.map((w): Item => ({ id: w.id, kind: 'word', sceneId: s.id, ko: w.ko, kana: w.kana, ja: w.ja, note: w.note })),
-  ...s.words.flatMap((w) =>
-    w.examples.map((e): Item => ({ id: e.id, kind: 'sentence', sceneId: s.id, ko: e.ko, kana: e.kana, ja: e.ja })),
-  ),
+  ...keySentences(s).map((e): Item => ({ id: e.id, kind: 'sentence', sceneId: s.id, ko: e.ko, kana: e.kana, ja: e.ja })),
 ])
 
 const itemMap = new Map(allItems.map((i) => [i.id, i]))
@@ -440,11 +523,14 @@ export function siblings(id: string): Item[] {
   return allItems.filter((x) => x.id !== id && x.sceneId === it.sceneId && x.kind === it.kind)
 }
 
-export function sceneSentences(scene: Scene): Sentence[] {
-  return scene.words.flatMap((w) => w.examples)
+/** ② 例文：会話文の中の重要文（key の行） */
+export function keySentences(scene: Scene): Sentence[] {
+  return scene.dialogue.filter((l) => l.key).map(({ id, ko, kana, ja, points }) => ({ id, ko, kana, ja, points }))
 }
 
-const sentenceMap = new Map(scenes.flatMap((s) => sceneSentences(s)).map((x) => [x.id, x]))
+const sentenceMap = new Map(
+  scenes.flatMap((s) => [...keySentences(s), ...s.words.flatMap((w) => w.examples)]).map((x) => [x.id, x]),
+)
 
 export function findSentence(id: string): Sentence | undefined {
   return sentenceMap.get(id)

@@ -1,19 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Nav } from '../App'
-import TapReveal from '../components/TapReveal'
 import StudyToolbar from '../components/StudyToolbar'
+import TapReveal from '../components/TapReveal'
 import { scenes } from '../data/scenes'
 import { RATES, speak, stopSpeaking } from '../lib/speech'
 import type { AppStore } from '../lib/store'
 
-type Mode = 'through' | 'repeat'
+/** ① 通し（韓国語→日本語）② 韓国語のみ ③ 早め通し */
+type Mode = 'koja' | 'ko' | 'fast'
+
+const MODES: { id: Mode; label: string; help: string }[] = [
+  { id: 'koja', label: '① 通し（韓→日）', help: '1行ごとに韓国語のあと日本語訳が流れます。意味を確かめながら聞こう。' },
+  { id: 'ko', label: '② 韓国語のみ', help: '韓国語だけを通して再生。音声に少し遅れて、かぶせるように声に出そう。' },
+  { id: 'fast', label: '③ 早め通し', help: '韓国語だけを早めの速さで通して再生。慣れてきたら挑戦しよう。' },
+]
+
+/** ③ の速さ。設定の「早め」と同じかそれより速く */
+const FAST_RATE = Math.max(RATES.fast, 1.3)
 
 export default function Shadowing({ store, nav, sceneId }: { store: AppStore; nav: Nav; sceneId: string }) {
   const scene = scenes.find((s) => s.id === sceneId)!
   const lines = scene.dialogue
   const { settings } = store.data
-  const [mode, setMode] = useState<Mode>('through')
-  const [times, setTimes] = useState<1 | 3>(1)
+  const [mode, setMode] = useState<Mode>('koja')
   const [current, setCurrent] = useState<number | null>(null)
   const [running, setRunning] = useState(false)
   const [finished, setFinished] = useState(false)
@@ -39,27 +48,16 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
 
   useEffect(() => stop, []) // 画面を離れたら止める
 
-  /** 1行を再生し、終わったら done(再生にかかった時間ms) を呼ぶ */
-  const playLine = (i: number, myGen: number, done: (ms: number) => void) => {
-    const rate = RATES[settings.speed]
-    let started = Date.now()
-    let finishedLine = false
+  /** 1つ読み上げて、終わったら done を呼ぶ（onend が来ない端末向けに文字数から保険をかける） */
+  const say = (text: string, lang: 'ko-KR' | 'ja-JP', rate: number, myGen: number, done: () => void) => {
+    let over = false
     const finish = () => {
-      if (finishedLine || gen.current !== myGen) return
-      finishedLine = true
-      done(Date.now() - started)
+      if (over || gen.current !== myGen) return
+      over = true
+      done()
     }
-    // onend が来ない端末向けの保険（文字数から長さを見積もる）
-    later(finish, (lines[i].ko.length * 280) / rate + 2500)
-    setCurrent(i)
-    speak(lines[i].ko, {
-      rate,
-      onStart: () => {
-        started = Date.now()
-      },
-      onEnd: finish,
-      onError: () => later(finish, 300),
-    })
+    later(finish, (text.length * (lang === 'ja-JP' ? 200 : 280)) / rate + 2500)
+    speak(text, { rate, lang, onEnd: finish, onError: () => later(finish, 300) })
   }
 
   const start = () => {
@@ -67,21 +65,23 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
     const myGen = ++gen.current
     setRunning(true)
     setFinished(false)
-    // 再生順：各行を times 回ずつ
-    const order = lines.flatMap((_, i) => Array.from({ length: times }, () => i))
-    const step = (k: number) => {
+    const rate = mode === 'fast' ? FAST_RATE : RATES[settings.speed]
+    const step = (i: number) => {
       if (gen.current !== myGen) return
-      if (k >= order.length) {
+      if (i >= lines.length) {
         setRunning(false)
         setCurrent(null)
         setFinished(true)
         store.markShadowed(sceneId)
         return
       }
-      playLine(order[k], myGen, (ms) => {
-        // 1行ずつモードは、読み上げと同じ長さ（＋少し）の間を空けて自分で言う時間を作る
-        const gap = mode === 'repeat' ? Math.max(1200, ms * 1.2) : 500
-        later(() => step(k + 1), gap)
+      setCurrent(i)
+      say(lines[i].ko, 'ko-KR', rate, myGen, () => {
+        if (mode === 'koja') {
+          later(() => say(lines[i].ja, 'ja-JP', 1.05, myGen, () => later(() => step(i + 1), 500)), 300)
+        } else {
+          later(() => step(i + 1), mode === 'fast' ? 250 : 400)
+        }
       })
     }
     step(0)
@@ -90,7 +90,8 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
   const playOne = (i: number) => {
     stop()
     const myGen = ++gen.current
-    playLine(i, myGen, () => setCurrent(null))
+    setCurrent(i)
+    say(lines[i].ko, 'ko-KR', RATES[settings.speed], myGen, () => setCurrent(null))
   }
 
   return (
@@ -110,27 +111,21 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
       <StudyToolbar store={store} />
 
       <div className="card shadow-controls">
-        <div className="segmented" role="group" aria-label="再生のしかた">
-          <button className={mode === 'through' ? 'on' : ''} onClick={() => setMode('through')} disabled={running}>
-            通して再生
-          </button>
-          <button className={mode === 'repeat' ? 'on' : ''} onClick={() => setMode('repeat')} disabled={running}>
-            1行ずつ（間あり）
-          </button>
+        <div className="mode-list" role="radiogroup" aria-label="再生のしかた">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              role="radio"
+              aria-checked={mode === m.id}
+              className={`mode-option ${mode === m.id ? 'on' : ''}`}
+              onClick={() => setMode(m.id)}
+              disabled={running}
+            >
+              {m.label}
+            </button>
+          ))}
         </div>
-        <div className="segmented" role="group" aria-label="繰り返し回数">
-          <button className={times === 1 ? 'on' : ''} onClick={() => setTimes(1)} disabled={running}>
-            各行1回
-          </button>
-          <button className={times === 3 ? 'on' : ''} onClick={() => setTimes(3)} disabled={running}>
-            各行3回
-          </button>
-        </div>
-        <p className="muted small">
-          {mode === 'through'
-            ? '音声にかぶせるように、少し遅れて同時に声に出そう。'
-            : '1行聞いたら、同じ長さの間にまねして言ってみよう。'}
-        </p>
+        <p className="muted small">{MODES.find((m) => m.id === mode)!.help}</p>
         {running ? (
           <button className="btn big" onClick={stop}>
             ■ 止める
@@ -146,13 +141,16 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
 
       <div className="dialogue">
         {lines.map((l, i) => (
-          <div key={i} className={`bubble-row ${l.speaker === 'A' ? 'left' : 'right'}`}>
-            <span className="speaker">{l.speaker}</span>
+          <div key={l.id} className={`bubble-row ${l.speaker === 'A' ? 'left' : 'right'}`}>
+            <span className="speaker">
+              {l.speaker}
+              {l.key && <span className="key-mark"> ★重要文</span>}
+            </span>
             <button className={`bubble ${current === i ? 'playing' : ''}`} onClick={() => playOne(i)}>
               <span className="bubble-ko">{l.ko}</span>
             </button>
             <div className="bubble-sub">
-              <TapReveal className="bubble-kana" what="読み" initialShown>
+              <TapReveal className="bubble-kana" what="読み">
                 {l.kana}
               </TapReveal>
               <TapReveal className="bubble-ja">{l.ja}</TapReveal>

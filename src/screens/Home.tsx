@@ -1,6 +1,6 @@
 import type { Nav } from '../App'
 import SoundTest from '../components/SoundTest'
-import { allItems, scenes } from '../data/scenes'
+import { allItems, keySentences, scenes } from '../data/scenes'
 import { isDue, type AppStore } from '../lib/store'
 
 export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
@@ -43,7 +43,8 @@ export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
       <div className="stack">
         {scenes.map((s) => {
           const words = s.words.filter((w) => cards[w.id]).length
-          const sentences = s.words.flatMap((w) => w.examples).filter((e) => cards[e.id]).length
+          const keys = keySentences(s)
+          const sentences = keys.filter((e) => cards[e.id]).length
           const shadow = store.data.shadowing[s.id] ?? 0
           return (
             <button key={s.id} className="card unit-card" onClick={() => nav({ name: 'scene', sceneId: s.id })}>
@@ -52,7 +53,7 @@ export default function Home({ store, nav }: { store: AppStore; nav: Nav }) {
                 <div className="muted">{s.description}</div>
                 <div className="step-dots">
                   <span className={words === s.words.length ? 'done' : ''}>単語</span>
-                  <span className={sentences === s.words.length * 2 ? 'done' : ''}>例文</span>
+                  <span className={sentences === keys.length ? 'done' : ''}>例文</span>
                   <span className={shadow > 0 ? 'done' : ''}>シャドーイング</span>
                 </div>
               </div>

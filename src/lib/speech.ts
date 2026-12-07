@@ -1,19 +1,20 @@
 // ブラウザ標準の音声合成と音声認識をまとめたもの
 
-let koVoice: SpeechSynthesisVoice | null | undefined
+// 言語ごとに見つけた声を覚えておく（'ko'・'ja' など）
+const voiceCache = new Map<string, SpeechSynthesisVoice | null>()
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (koVoice) return koVoice
+function pickVoice(lang = 'ko-KR'): SpeechSynthesisVoice | null {
+  const prefix = lang.slice(0, 2).toLowerCase()
+  const cached = voiceCache.get(prefix)
+  if (cached) return cached
   const voices = window.speechSynthesis?.getVoices() ?? []
-  koVoice = voices.find((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ko')) ?? null
-  return koVoice
+  const v = voices.find((x) => x.lang.replace('_', '-').toLowerCase().startsWith(prefix)) ?? null
+  voiceCache.set(prefix, v)
+  return v
 }
 
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    koVoice = undefined
-    pickVoice()
-  }
+  window.speechSynthesis.onvoiceschanged = () => voiceCache.clear()
 }
 
 export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -22,7 +23,7 @@ export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in wi
 let current: SpeechSynthesisUtterance | null = null
 
 export type SpeakEvents = { onStart?: () => void; onEnd?: () => void; onError?: (msg: string) => void }
-export type SpeakOptions = SpeakEvents & { rate?: number }
+export type SpeakOptions = SpeakEvents & { rate?: number; /** 既定は韓国語 'ko-KR'。日本語は 'ja-JP' */ lang?: string }
 
 export type Speed = 'slow' | 'normal' | 'fast'
 export const RATES: Record<Speed, number> = { slow: 0.7, normal: 0.95, fast: 1.25 }
@@ -31,8 +32,8 @@ export const SPEED_LABELS: Record<Speed, string> = { slow: 'ゆっくり', norma
 function doSpeak(text: string, ev: SpeakOptions) {
   const synth = window.speechSynthesis
   const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'ko-KR'
-  const v = pickVoice()
+  u.lang = ev.lang ?? 'ko-KR'
+  const v = pickVoice(u.lang)
   if (v) u.voice = v
   u.rate = ev.rate ?? RATES.normal
   u.volume = 1

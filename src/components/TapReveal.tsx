@@ -6,6 +6,7 @@ export default function TapReveal({
   className = '',
   what = '訳',
   initialShown = false,
+  label,
 }: {
   children: ReactNode
   className?: string
@@ -13,6 +14,8 @@ export default function TapReveal({
   what?: string
   /** 最初から見せておくか */
   initialShown?: boolean
+  /** 隠れているときの表示（狭い場所では「タップ」など短く） */
+  label?: string
 }) {
   const [shown, setShown] = useState(initialShown)
   return (
@@ -30,7 +33,7 @@ export default function TapReveal({
           <span className="reveal-blur" aria-hidden>
             {children}
           </span>
-          <span className="reveal-label">タップで{what}を表示</span>
+          <span className="reveal-label">{label ?? `タップで${what}を表示`}</span>
         </>
       )}
     </button>

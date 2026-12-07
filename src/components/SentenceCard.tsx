@@ -81,7 +81,7 @@ export default function SentenceCard({
           </span>
         ))}
       </div>
-      <TapReveal key={`k-${s.id}`} className="sentence-kana" what="読み" initialShown>
+      <TapReveal key={`k-${s.id}`} className="sentence-kana" what="読み">
         {s.kana}
       </TapReveal>
       {showJa && (

@@ -33,8 +33,13 @@ export default function WordCard({
 
   return (
     <div className="card word-card">
+      {canSpeak && (
+        <button className="icon-play corner" aria-label="再生" onClick={() => speak(w.ko, { rate })}>
+          🗣️
+        </button>
+      )}
       <div className="ko-big">{w.ko}</div>
-      <TapReveal key={`k-${w.id}`} className="kana-big" what="読み" initialShown>
+      <TapReveal key={`k-${w.id}`} className="kana-big" what="読み">
         {w.kana}
       </TapReveal>
       {showJa && (
@@ -43,13 +48,7 @@ export default function WordCard({
         </TapReveal>
       )}
       {showNote && w.note && <div className="note">{w.note}</div>}
-      {canSpeak ? (
-        <button className="icon-play big" aria-label="再生" onClick={() => speak(w.ko, { rate })}>
-          🗣️
-        </button>
-      ) : (
-        <p className="muted small">このブラウザは音声再生に対応していません</p>
-      )}
+      {!canSpeak && <p className="muted small">このブラウザは音声再生に対応していません</p>}
       {w.grammar && (
         <>
           <button className="toggle-detail" onClick={() => setOpen(!open)}>

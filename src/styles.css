@@ -277,39 +277,20 @@ main { padding: 16px; }
 /* ---- 単語一覧（単語帳風） ---- */
 .word-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .word-list li {
-  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) auto; align-items: stretch;
-  border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 34px minmax(0, 1.35fr) minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  border-bottom: 1px solid var(--line); padding: 10px 0 10px 8px; min-height: 64px;
 }
 .word-list li:last-child { border-bottom: 0; }
-.wl-main {
-  display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center;
-  background: none; border: 0; padding: 12px 4px 12px 10px; text-align: left; min-height: 64px;
+.wl-no {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0;
+  font-size: .75rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.wl-no { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wl-head { display: flex; flex-direction: column; min-width: 0; }
-.wl-ko { font-size: 1.1rem; font-weight: 700; word-break: keep-all; }
-.wl-kana { font-size: .75rem; color: var(--accent); }
-.wl-ja {
-  display: flex; align-items: center; margin: 10px 0; padding: 0 8px 0 10px;
-  border: 0; border-left: 2px solid var(--line); background: none; text-align: left;
-  font-size: .9rem; line-height: 1.4;
-}
-button.wl-ja { cursor: pointer; }
-.wl-ja-text.hidden { visibility: hidden; }
-/* 赤シート風に覆う */
-.wl-ja.covered { position: relative; }
-.wl-ja.covered::after {
-  content: 'タップ'; position: absolute; inset: 0 4px 0 6px; border-radius: 6px;
-  background: color-mix(in srgb, var(--again) 22%, var(--card));
-  color: var(--again); font-size: .72rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-}
-.wl-help { margin: 0; }
-.sheet-toggle {
-  flex: none; border: 1px solid var(--again); color: var(--again); background: var(--card);
-  border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 700;
-}
-.sheet-toggle.on { background: var(--again); color: #fff; }
+.wl-head { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.wl-ko { background: none; border: 0; padding: 0; text-align: left; font-size: 1.1rem; font-weight: 700; word-break: keep-all; }
+.wl-chev { color: var(--muted); font-weight: 400; }
+.tap-reveal.wl-kana { font-size: .75rem; color: var(--accent); min-height: 1.2em; }
+.tap-reveal.wl-ja { font-size: .9rem; line-height: 1.4; color: var(--ink); border-left: 2px solid var(--line); padding-left: 8px; min-height: 2.6em; display: flex; align-items: center; }
+.tap-reveal.wl-kana .reveal-label { justify-content: flex-start; }
 .wl-play { background: none; border: 0; padding: 0 12px; font-size: 1.1rem; }
 
 /* ---- 類義語・対義語 ---- */
@@ -326,3 +307,25 @@ button.wl-ja { cursor: pointer; }
 .related-kana { font-size: .75rem; color: var(--accent); }
 .related-ja { font-size: .85rem; color: var(--muted); }
 .toolbar .muted.small { white-space: nowrap; }
+
+/* 単語カードの再生アイコンは右上 */
+.word-card { position: relative; padding-top: 22px; }
+.icon-play.corner { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+.word-card .ko-big { padding: 0 44px; }
+.tap-reveal.related-kana { color: var(--accent); font-size: .75rem; }
+.tap-reveal.related-ja, .tap-reveal.gex-ja { color: var(--muted); }
+.tap-reveal.related-kana .reveal-label, .tap-reveal.related-ja .reveal-label { justify-content: flex-start; }
+
+/* シャドーイングの再生方法 */
+.mode-list { display: flex; flex-direction: column; gap: 6px; }
+.mode-option {
+  border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px;
+  text-align: left; font-weight: 600;
+}
+.mode-option.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.mode-option.on::before { content: '● '; }
+.mode-option:not(.on)::before { content: '○ '; color: var(--muted); }
+.mode-option:disabled { opacity: .6; }
+.key-mark { color: var(--hard); font-weight: 700; }
+.bubble-row.left .reveal-label { justify-content: flex-start; }
+.bubble-row.right .reveal-label { justify-content: flex-end; }
