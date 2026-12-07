@@ -10,6 +10,8 @@ import Shadowing from './screens/Shadowing'
 import HangulChart from './screens/HangulChart'
 import GrammarIndex from './screens/GrammarIndex'
 import GrammarTopicScreen from './screens/GrammarTopic'
+import BasicsIndex from './screens/BasicsIndex'
+import BasicsCategory from './screens/BasicsCategory'
 
 export type Route =
   | { name: 'home' }
@@ -22,6 +24,8 @@ export type Route =
   | { name: 'hangul' }
   | { name: 'grammar' }
   | { name: 'grammarTopic'; topicId: string; back: Route }
+  | { name: 'basics' }
+  | { name: 'basicsCategory'; categoryId: string; back: Route }
 
 export type Nav = (r: Route) => void
 
@@ -73,6 +77,10 @@ export default function App() {
         {route.name === 'shadowing' && <Shadowing key={route.sceneId} store={store} nav={nav} sceneId={route.sceneId} />}
         {route.name === 'hangul' && <HangulChart nav={nav} />}
         {route.name === 'grammar' && <GrammarIndex nav={nav} />}
+        {route.name === 'basics' && <BasicsIndex nav={nav} />}
+        {route.name === 'basicsCategory' && (
+          <BasicsCategory store={store} nav={nav} categoryId={route.categoryId} back={route.back} />
+        )}
         {route.name === 'grammarTopic' && (
           <GrammarTopicScreen store={store} nav={nav} topicId={route.topicId} back={route.back} />
         )}

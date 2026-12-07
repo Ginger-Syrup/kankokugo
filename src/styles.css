@@ -329,3 +329,46 @@ main { padding: 16px; }
 .key-mark { color: var(--hard); font-weight: 700; }
 .bubble-row.left .reveal-label { justify-content: flex-start; }
 .bubble-row.right .reveal-label { justify-content: flex-end; }
+
+/* ---- レッスン一覧 ---- */
+.lesson-card { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; }
+.lesson-card.locked { opacity: .55; }
+.lesson-no {
+  flex: none; font-size: .75rem; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+  border-radius: 8px; padding: 4px 6px; min-width: 36px; text-align: center;
+}
+.lesson-body { flex: 1; min-width: 0; }
+.lesson-grammar { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.5; word-break: keep-all; }
+.lesson-kicker { font-size: .8rem; font-weight: 700; color: var(--accent); }
+.lesson-grammar-box { padding: 12px 14px; }
+.grammar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.grammar-chip {
+  border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  border-radius: 999px; padding: 5px 10px; font-size: .8rem; font-weight: 600; text-align: left;
+}
+.grammar-chip:disabled { border-color: var(--line); color: var(--muted); }
+
+/* ---- 文法資料（レッスン別） ---- */
+.grammar-group { padding: 12px 14px; }
+.grammar-group.later { opacity: .75; }
+.grammar-group-title { font-size: .95rem; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.grammar-list { list-style: none; margin: 0; padding: 0; }
+.grammar-row {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; text-align: left; font-size: .9rem;
+}
+.grammar-list li:first-child .grammar-row { border-top: 0; }
+.grammar-row.pending { color: var(--muted); }
+.grammar-row-right { flex: none; font-size: .75rem; color: var(--muted); }
+.lesson-link { align-self: flex-start; background: var(--accent-soft); color: var(--accent); border: 0; border-radius: 999px; padding: 4px 12px; font-size: .8rem; font-weight: 700; }
+
+/* ---- 基本単語 ---- */
+.basics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.basics-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.basics-card.locked { opacity: .5; }
+.basics-emoji { font-size: 1.5rem; }
+.basics-desc { font-size: .75rem; color: var(--muted); word-break: keep-all; }
+.basics-note { margin: 0; line-height: 1.6; }
+.word-list .wl-no { display: flex; }
+span.wl-ko { font-size: 1.1rem; font-weight: 700; word-break: keep-all; }
+.wl-note { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }

@@ -98,7 +98,7 @@ export default function Practice({
       <div className="muted small">{title}</div>
 
       <div className="card prompt-card">
-        <div className="prompt-label">{phrase.kind === 'word' ? '単語' : '例文'}：韓国語で言うと？</div>
+        <div className="prompt-label">{phrase.kind === 'word' ? '単語' : phrase.kind === 'basic' ? '基本単語' : '例文'}：韓国語で言うと？</div>
         <div className="ja-big">{phrase.ja}</div>
         {phrase.note && <div className="note">{phrase.note}</div>}
       </div>

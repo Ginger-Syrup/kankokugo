@@ -1,6 +1,8 @@
 import type { Nav, Route } from '../App'
 import TapReveal from '../components/TapReveal'
-import { findGrammar, grammarCategories } from '../data/grammar'
+import { findBasicCategory } from '../data/basics'
+import { introGrammar, lessonOfGrammar, summaryGrammar } from '../data/curriculum'
+import { findGrammar } from '../data/grammar'
 import { RATES, speak } from '../lib/speech'
 import type { AppStore } from '../lib/store'
 
@@ -29,14 +31,29 @@ export default function GrammarTopicScreen({
       </div>
     )
   }
-  const cat = grammarCategories.find((c) => c.id === t.category)
+  const lesson = lessonOfGrammar(t.id)
+  const where = lesson
+    ? `L${lesson.no} ${lesson.emoji} ${lesson.title} で習う文法`
+    : introGrammar.some((e) => e.id === t.id)
+      ? 'はじめに'
+      : summaryGrammar.some((e) => e.id === t.id)
+        ? 'まとめ'
+        : ''
+  const basics = t.basics ? findBasicCategory(t.basics) : undefined
+  const self: Route = { name: 'grammarTopic', topicId, back }
 
   return (
     <div className="stack">
       <button className="back" onClick={() => nav(back)}>
         ‹ {backLabel}
       </button>
-      <div className="muted small">{cat?.title}</div>
+      {lesson?.sceneId ? (
+        <button className="lesson-link" onClick={() => nav({ name: 'scene', sceneId: lesson.sceneId! })}>
+          {where} ›
+        </button>
+      ) : (
+        <div className="muted small">{where}</div>
+      )}
       <h1>{t.title}</h1>
       <p className="lead">{t.summary}</p>
 
@@ -84,6 +101,11 @@ export default function GrammarTopicScreen({
         </section>
       ))}
 
+      {basics && basics.groups.length > 0 && (
+        <button className="btn" onClick={() => nav({ name: 'basicsCategory', categoryId: basics.id, back: self })}>
+          {basics.emoji} 基本単語「{basics.title}」で覚える
+        </button>
+      )}
       <button className="btn" onClick={() => nav({ name: 'grammar' })}>
         文法資料の一覧へ
       </button>

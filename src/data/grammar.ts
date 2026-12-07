@@ -10,23 +10,16 @@ export type GrammarSection = {
 
 export type GrammarTopic = {
   id: string
-  category: 'particle' | 'pronoun' | 'conj'
   title: string
+  /** 関連する基本単語のカテゴリ（basics.ts） */
+  basics?: string
   summary: string
   sections: GrammarSection[]
 }
 
-export const grammarCategories: { id: GrammarTopic['category']; title: string; description: string }[] = [
-  { id: 'particle', title: '助詞', description: '名詞の後ろに付く「てにをは」' },
-  { id: 'pronoun', title: '代名詞', description: '私・あなた・これ・あそこ など' },
-  { id: 'conj', title: '活用', description: '語尾の変化と丁寧さ' },
-]
-
 export const grammarTopics: GrammarTopic[] = [
-  // ---------------- 助詞 ----------------
   {
     id: 'particle-eun-neun',
-    category: 'particle',
     title: '은／는：〜は',
     summary: '話題を示す「〜は」。前の語のパッチムで形が変わる。',
     sections: [
@@ -54,7 +47,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-i-ga',
-    category: 'particle',
     title: '이／가：〜が',
     summary: '主語を示す「〜が」。日本語で「は」と言う場面でも 이/가 を使うことがある。',
     sections: [
@@ -81,7 +73,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-eul-reul',
-    category: 'particle',
     title: '을／를：〜を',
     summary: '動作の対象を示す「〜を」。',
     sections: [
@@ -109,7 +100,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-e',
-    category: 'particle',
     title: '에：〜に（時間・場所）',
     summary: '時間、行き先、存在する場所を示す「〜に」。パッチムに関係なく 에。',
     sections: [
@@ -138,7 +128,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-eseo',
-    category: 'particle',
     title: '에서：〜で・〜から',
     summary: '動作をする場所「〜で」と、出発点「〜から」。',
     sections: [
@@ -161,7 +150,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-do',
-    category: 'particle',
     title: '도：〜も',
     summary: '「〜も」。パッチムに関係なく 도。은/는・이/가・을/를 の代わりに置く。',
     sections: [
@@ -180,7 +168,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-wa-gwa',
-    category: 'particle',
     title: '와／과・하고・(이)랑：〜と',
     summary: '「〜と」は3種類。会話では 하고 が一番使いやすい。',
     sections: [
@@ -204,7 +191,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-ui',
-    category: 'particle',
     title: '의：〜の',
     summary: '「〜の」。発音は［에］になることが多く、会話では省略されることも多い。',
     sections: [
@@ -223,7 +209,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-euro',
-    category: 'particle',
     title: '(으)로：〜で（手段）・〜へ（方向）',
     summary: '乗り物・道具などの手段と、向かう方向を示す。',
     sections: [
@@ -248,7 +233,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-ege',
-    category: 'particle',
     title: '에게／한테／께：〜に（人）',
     summary: '人や動物に対する「〜に」。物や場所には 에 を使う。',
     sections: [
@@ -272,7 +256,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'particle-buteo-kkaji',
-    category: 'particle',
     title: '부터／까지：〜から／〜まで',
     summary: '부터 は時間の始まり、까지 は時間・場所の終わり。',
     sections: [
@@ -294,10 +277,8 @@ export const grammarTopics: GrammarTopic[] = [
     ],
   },
 
-  // ---------------- 代名詞 ----------------
   {
     id: 'pronoun-personal',
-    category: 'pronoun',
     title: '人称代名詞：私・あなた・彼',
     summary: '丁寧な形とふつうの形がある。「あなた」は名前＋씨 で呼ぶのが基本。',
     sections: [
@@ -328,7 +309,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'pronoun-demonstrative',
-    category: 'pronoun',
     title: '指示代名詞：こそあど',
     summary: '이（この）・그（その）・저（あの）が日本語の「こ・そ・あ」にほぼ対応する。',
     sections: [
@@ -357,7 +337,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'pronoun-contraction',
-    category: 'pronoun',
     title: '会話でよく使う縮約形',
     summary: '代名詞と助詞がくっついて短くなる形。聞き取りで重要。',
     sections: [
@@ -384,10 +363,8 @@ export const grammarTopics: GrammarTopic[] = [
     ],
   },
 
-  // ---------------- 活用 ----------------
   {
     id: 'conj-basics',
-    category: 'conj',
     title: '活用の基本：語幹と語尾',
     summary: '辞書の形（原形）は「語幹＋다」。다 を取った語幹に語尾を付けて活用する。',
     sections: [
@@ -415,32 +392,98 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-copula',
-    category: 'conj',
-    title: '名詞＋です：예요／이에요・입니다',
-    summary: '名詞の後ろに付けて「〜です」。パッチムで形が変わる。',
+    title: '-입니다／입니까?：〜です／〜ですか',
+    summary: '名詞の後ろに付けて「〜です」。かしこまった場面（空港・ホテル・接客）でよく聞く形。',
+    sections: [
+      {
+        heading: '形',
+        body: 'パッチムがあってもなくても同じ形。疑問文は 다 を 까? に変えるだけ。',
+        table: [
+          ['', '形', '例'],
+          ['〜です', '名詞＋입니다', '관광입니다（観光です）'],
+          ['〜ですか', '名詞＋입니까?', '학생입니까?（学生ですか）'],
+        ],
+      },
+      {
+        heading: '発音',
+        body: 'パッチムのある名詞に付くと、パッチムが 이 の音とつながる（連音化）。학생입니다 → ［학생임니다］、회사원입니다 → ［회사워님니다］。また ㅂ니다 の ㅂ は［ㅁ］の音になる。',
+      },
+      {
+        heading: '例文',
+        examples: [
+          { ko: '저는 일본 사람입니다.', kana: 'チョヌン イルボン サラミムニダ', ja: '私は日本人です。' },
+          { ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？' },
+          { ko: '관광입니다.', kana: 'クァングァンイムニダ', ja: '観光です。' },
+        ],
+      },
+      {
+        heading: 'ポイント',
+        body: '日常会話では、同じ意味のやわらかい形 예요／이에요 をよく使う（レッスン2で習う）。',
+      },
+    ],
+  },
+  {
+    id: 'g-anida',
+    title: '이／가 아닙니다：〜ではありません',
+    summary: '名詞を否定する「〜ではありません」。前の名詞のパッチムで 이 と 가 を使い分ける。',
     sections: [
       {
         heading: '形の選び方',
         table: [
-          ['', 'パッチムなし', 'パッチムあり'],
-          ['〜です（해요体）', '예요（의사예요）', '이에요（학생이에요）'],
-          ['〜です（합니다体）', '입니다', '입니다'],
-          ['〜ではありません', '가 아니에요', '이 아니에요'],
+          ['前の名詞', '形', '例'],
+          ['パッチムなし', '가 아닙니다', '회사가 아닙니다（会社ではありません）'],
+          ['パッチムあり', '이 아닙니다', '학생이 아닙니다（学生ではありません）'],
+          ['疑問', '이/가 아닙니까?', '학생이 아닙니까?（学生ではないのですか）'],
         ],
       },
       {
         heading: '例文',
         examples: [
-          { ko: '저는 회사원이에요.', kana: 'チョヌン フェサウォニエヨ', ja: '私は会社員です。' },
-          { ko: '이거 뭐예요?', kana: 'イゴ ムォエヨ？', ja: 'これは何ですか？' },
-          { ko: '저는 학생이 아니에요.', kana: 'チョヌン ハクセンイ アニエヨ', ja: '私は学生ではありません。' },
+          { ko: '아니요, 학생이 아닙니다.', kana: 'アニヨ、ハクセンイ アニムニダ', ja: 'いいえ、学生ではありません。' },
+          { ko: '한국 사람이 아닙니다. 일본 사람입니다.', kana: 'ハングク サラミ アニムニダ。イルボン サラミムニダ', ja: '韓国人ではありません。日本人です。' },
+          { ko: '이것은 제 짐이 아닙니다.', kana: 'イゴスン チェ チミ アニムニダ', ja: 'これは私の荷物ではありません。' },
         ],
+      },
+      {
+        heading: 'ポイント',
+        body: '「はい」は 네、「いいえ」は 아니요。아니요, 〜이/가 아닙니다. 〜입니다. と、否定してから正しい答えを言う流れで覚えると使いやすい。',
+      },
+    ],
+  },
+  {
+    id: 'g-question-words',
+    title: '疑問詞：何・どこ・いつ・誰',
+    summary: '「何」「どこ」などの疑問詞は、文のどこに置いても語尾を 까?／요? にすれば疑問文になる。',
+    basics: 'question-words',
+    sections: [
+      {
+        heading: 'よく使う疑問詞',
+        table: [
+          ['韓国語', '意味', '例'],
+          ['무엇（뭐）', '何', '무엇입니까?（何ですか）'],
+          ['어디', 'どこ', '출구는 어디입니까?（出口はどこですか）'],
+          ['언제', 'いつ', '언제입니까?（いつですか）'],
+          ['누구', '誰', '누구입니까?（誰ですか）'],
+          ['며칠', '何日', '며칠 있습니까?（何日いますか）'],
+          ['얼마', 'いくら', '얼마입니까?（いくらですか）'],
+        ],
+      },
+      {
+        heading: '例文',
+        examples: [
+          { ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？' },
+          { ko: '호텔은 어디입니까?', kana: 'ホテルン オディイムニッカ？', ja: 'ホテルはどこですか？' },
+          { ko: '며칠 있습니까?', kana: 'ミョチル イッスムニッカ？', ja: '何日滞在しますか？' },
+        ],
+      },
+      {
+        heading: 'ポイント',
+        body: '무엇 はかしこまった形で、会話では 뭐 が普通。疑問詞を使う文では「〜は」でも 이/가 を使うことが多い（レッスン2で習う）。疑問詞の一覧は「基本単語 › 疑問詞」で覚えられる。',
       },
     ],
   },
   {
     id: 'conj-hamnida',
-    category: 'conj',
     title: '합니다体：-ㅂ니다／-습니다',
     summary: '一番かしこまった丁寧語尾。接客、ニュース、発表、初対面のあいさつで使う。',
     sections: [
@@ -465,7 +508,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-haeyo',
-    category: 'conj',
     title: '해요体：-아요／-어요',
     summary: '日常会話の基本の丁寧語尾。平叙・疑問・勧誘・依頼がすべて同じ形。',
     sections: [
@@ -501,7 +543,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-past',
-    category: 'conj',
     title: '過去形：-았어요／-었어요',
     summary: '語幹に 았／었 を挟んで過去を表す。',
     sections: [
@@ -527,7 +568,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-negation',
-    category: 'conj',
     title: '否定：안／-지 않다・못',
     summary: '「〜しない」は 안＋動詞 か 語幹＋지 않아요。「〜できない」は 못。',
     sections: [
@@ -556,7 +596,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-want',
-    category: 'conj',
     title: '願望：-고 싶어요',
     summary: '語幹＋고 싶어요 で「〜したいです」。パッチムに関係なく同じ形。',
     sections: [
@@ -575,7 +614,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-honorific',
-    category: 'conj',
     title: '尊敬・依頼：-(으)세요',
     summary: '「〜なさいます」という尊敬と、「〜してください」という丁寧な依頼の両方に使う。',
     sections: [
@@ -608,7 +646,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-aseo',
-    category: 'conj',
     title: '-아서／-어서：〜して・〜なので',
     summary: '理由（〜なので）と、動作の順番（〜して、それから）の2つの意味がある。',
     sections: [
@@ -638,7 +675,6 @@ export const grammarTopics: GrammarTopic[] = [
   },
   {
     id: 'conj-irregular',
-    category: 'conj',
     title: 'よく出る変則活用',
     summary: '해요体にすると形が変わる動詞・形容詞。初級でよく出るものだけ。',
     sections: [

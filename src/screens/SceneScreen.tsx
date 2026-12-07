@@ -1,4 +1,6 @@
 import type { Nav } from '../App'
+import { lessonOfScene } from '../data/curriculum'
+import { findGrammar } from '../data/grammar'
 import { keySentences, scenes } from '../data/scenes'
 import type { AppStore } from '../lib/store'
 
@@ -6,6 +8,7 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
   const scene = scenes.find((s) => s.id === sceneId)!
   const { cards } = store.data
   const back = { name: 'scene', sceneId } as const
+  const lesson = lessonOfScene(sceneId)
 
   const sentences = keySentences(scene)
   const seenWords = scene.words.filter((w) => cards[w.id]).map((w) => w.id)
@@ -18,8 +21,34 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
       <button className="back" onClick={() => nav({ name: 'home' })}>
         ‹ ホーム
       </button>
-      <h1>{scene.title}</h1>
+      {lesson && <div className="lesson-kicker">レッスン{lesson.no}</div>}
+      <h1>
+        {lesson?.emoji} {scene.title}
+      </h1>
       <p className="muted">{scene.description}</p>
+
+      <section className="card lesson-grammar-box">
+        <div className="related-title">このレッスンの文法</div>
+        {lesson && lesson.grammar.length > 0 ? (
+          <div className="grammar-chips">
+            {lesson.grammar.map((e) => {
+              const ready = !!findGrammar(e.id)
+              return (
+                <button
+                  key={e.id}
+                  className="grammar-chip"
+                  disabled={!ready}
+                  onClick={() => nav({ name: 'grammarTopic', topicId: e.id, back })}
+                >
+                  {e.title}
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="muted small">新しい文法はありません。決まり文句をそのまま覚えましょう。</p>
+        )}
+      </section>
 
       <section className="card step">
         <div className="step-head">

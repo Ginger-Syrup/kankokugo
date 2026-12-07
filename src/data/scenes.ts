@@ -1,3 +1,5 @@
+import { basicCategories, basicWords } from './basics'
+
 /** 例文の中でタップすると解説が出る部分 */
 export type GrammarPoint = {
   /** ko の中の該当部分。points は文中の出現順に並べる（前から順に探す） */
@@ -54,7 +56,23 @@ const P = {
   past: { match: '었', title: '-었-：過去', body: '語幹に 았/었 を挟むと過去形。먹다 → 먹었습니다（食べました）。', ref: 'conj-past' },
   nim: { match: '님', title: '님：〜様', body: '職業や肩書きに付けて敬意を表す。선생님（先生）、사장님（社長・店主）。' },
   seyo: { match: '세요', title: '-세요：〜してください／〜なさいます', body: '尊敬の 시 ＋ 어요 がまとまった形。가다 → 가세요（行ってください）。', ref: 'conj-honorific' },
+  eun: { match: '은', title: '은：〜は', body: 'パッチム（下の子音）がある語には 은、ない語には 는。목적＋은 → 목적은。', ref: 'particle-eun-neun' },
+  imnikka: { match: '입니까', title: '입니까?：〜ですか', body: '名詞＋입니까? で「〜ですか」。입니다 の 다 を 까 に変えるだけ。', ref: 'conj-copula' },
+  anida: { match: '이 아닙니다', title: '이 아닙니다：〜ではありません', body: 'パッチムがある名詞には 이 아닙니다、ない名詞には 가 아닙니다。', ref: 'g-anida' },
+  itseumnida: { match: '있습니다', title: '있습니다：あります・います', body: '있다（ある・いる）＋습니다。パッチムのある語幹には 습니다 が付く。', ref: 'conj-hamnida' },
+  seumnikka: { match: '습니까', title: '-습니까?：〜ますか', body: '있다 ＋ 습니까? → 있습니까?（いますか・ありますか）。습니다 の 다 を 까 に変える。', ref: 'conj-hamnida' },
+  myJe: { match: '제', title: '제：私の', body: '저의（私の）が縮まった形。제 여권（私のパスポート）。', ref: 'pronoun-personal' },
+  jeogi: { match: '저기', title: '저기：あそこ', body: '여기（ここ）・거기（そこ）・저기（あそこ）。', ref: 'pronoun-demonstrative' },
+  juseyo: { match: '주세요', title: '-아/어 주세요：〜してください', body: '보다（見る）→ 보여 주세요（見せてください）。今は決まり文句として覚えよう。くわしくはレッスン3で。' },
 }
+
+/** 疑問詞の文法ポイント */
+const qw = (word: string, ja: string): GrammarPoint => ({
+  match: word,
+  title: `${word}：${ja}`,
+  body: '疑問詞。文末を 까?／요? にすると疑問文になる。一覧は「基本単語 › 疑問詞」で。',
+  ref: 'g-question-words',
+})
 
 export const scenes: Scene[] = [
   {
@@ -491,13 +509,134 @@ export const scenes: Scene[] = [
       { id: 'greeting-d11', speaker: 'B', ko: '안녕히 가세요.', kana: 'アンニョンイ カセヨ', ja: 'さようなら。' },
     ],
   },
+  {
+    id: 'airport',
+    title: '空港・入国審査',
+    description: '入国審査のやりとりと、空港で場所をたずねる',
+    words: [
+      {
+        id: 'air-01', ko: '여권', kana: 'ヨックォン', ja: 'パスポート',
+        examples: [
+          { id: 'air-01-ex1', ko: '여권 여기 있습니다.', kana: 'ヨックォン ヨギ イッスムニダ', ja: 'パスポート、こちらです。', points: [P.itseumnida] },
+          { id: 'air-01-ex2', ko: '이것은 제 여권입니다.', kana: 'イゴスン チェ ヨックォニムニダ', ja: 'これは私のパスポートです。', points: [P.eun, P.myJe, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-02', ko: '보여 주세요', kana: 'ポヨ ジュセヨ', ja: '見せてください',
+        note: '決まり文句として覚えよう。審査官や係員がよく使う。',
+        examples: [
+          { id: 'air-02-ex1', ko: '여권 보여 주세요.', kana: 'ヨックォン ボヨ ジュセヨ', ja: 'パスポートを見せてください。', points: [P.juseyo] },
+          { id: 'air-02-ex2', ko: '티켓 보여 주세요.', kana: 'ティケッ ポヨ ジュセヨ', ja: 'チケットを見せてください。', points: [P.juseyo] },
+        ],
+      },
+      {
+        id: 'air-03', ko: '여기 있습니다', kana: 'ヨギ イッスムニダ', ja: 'はい、どうぞ（ここにあります）',
+        note: '物を差し出すときの決まり文句。',
+        grammar: { title: '있습니다：あります・います', body: '여기（ここ）＋있다（ある）＋습니다。「ここにあります」で「どうぞ」の意味になる。' },
+        related: [{ type: 'syn', ko: '여기요', kana: 'ヨギヨ', ja: 'どうぞ・すみません（呼びかけ）' }],
+        examples: [
+          { id: 'air-03-ex1', ko: '네, 여기 있습니다.', kana: 'ネ、ヨギ イッスムニダ', ja: 'はい、どうぞ。', points: [P.itseumnida] },
+          { id: 'air-03-ex2', ko: '여권은 여기 있습니다.', kana: 'ヨックォヌン ヨギ イッスムニダ', ja: 'パスポートはここにあります。', points: [P.eun, P.itseumnida] },
+        ],
+      },
+      {
+        id: 'air-04', ko: '입국 심사', kana: 'イプクク シムサ', ja: '入国審査',
+        related: [{ type: 'ant', ko: '출국 심사', kana: 'チュルグク シムサ', ja: '出国審査' }],
+        examples: [
+          { id: 'air-04-ex1', ko: '입국 심사는 어디입니까?', kana: 'イプクク シムサヌン オディイムニッカ？', ja: '入国審査はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
+          { id: 'air-04-ex2', ko: '입국 심사는 저기입니다.', kana: 'イプクク シムサヌン チョギイムニダ', ja: '入国審査はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-05', ko: '목적', kana: 'モクチョク', ja: '目的',
+        examples: [
+          { id: 'air-05-ex1', ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？', points: [P.eun, qw('무엇', '何'), P.imnikka] },
+          { id: 'air-05-ex2', ko: '목적은 관광입니다.', kana: 'モクチョグン クァングァンイムニダ', ja: '目的は観光です。', points: [P.eun, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-06', ko: '관광', kana: 'クァングァン', ja: '観光',
+        related: [{ type: 'syn', ko: '여행', kana: 'ヨヘン', ja: '旅行' }],
+        examples: [
+          { id: 'air-06-ex1', ko: '관광입니다.', kana: 'クァングァンイムニダ', ja: '観光です。', points: [P.imnida] },
+          { id: 'air-06-ex2', ko: '출장이 아닙니다. 관광입니다.', kana: 'チュルチャンイ アニムニダ。クァングァンイムニダ', ja: '出張ではありません。観光です。', points: [P.anida, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-07', ko: '일본 사람', kana: 'イルボン サラム', ja: '日本人',
+        related: [{ type: 'syn', ko: '일본인', kana: 'イルボニン', ja: '日本人（かたい言い方）' }],
+        examples: [
+          { id: 'air-07-ex1', ko: '저는 일본 사람입니다.', kana: 'チョヌン イルボン サラミムニダ', ja: '私は日本人です。', points: [P.jeo, P.neun, P.imnida] },
+          { id: 'air-07-ex2', ko: '한국 사람이 아닙니다.', kana: 'ハングク サラミ アニムニダ', ja: '韓国人ではありません。', points: [P.anida] },
+        ],
+      },
+      {
+        id: 'air-08', ko: '회사원', kana: 'フェサウォン', ja: '会社員',
+        examples: [
+          { id: 'air-08-ex1', ko: '저는 회사원입니다.', kana: 'チョヌン フェサウォニムニダ', ja: '私は会社員です。', points: [P.jeo, P.neun, P.imnida] },
+          { id: 'air-08-ex2', ko: '저도 회사원입니다.', kana: 'チョド フェサウォニムニダ', ja: '私も会社員です。', points: [P.do, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-09', ko: '며칠', kana: 'ミョチル', ja: '何日・何日間',
+        examples: [
+          { id: 'air-09-ex1', ko: '며칠 있습니까?', kana: 'ミョチル イッスムニッカ？', ja: '何日滞在しますか？', points: [qw('며칠', '何日'), P.seumnikka] },
+          { id: 'air-09-ex2', ko: '오늘은 며칠입니까?', kana: 'オヌルン ミョチリムニッカ？', ja: '今日は何日ですか？', points: [P.eun, qw('며칠', '何日'), P.imnikka] },
+        ],
+      },
+      {
+        id: 'air-10', ko: '호텔', kana: 'ホテル', ja: 'ホテル',
+        examples: [
+          { id: 'air-10-ex1', ko: '호텔은 어디입니까?', kana: 'ホテルン オディイムニッカ？', ja: 'ホテルはどこですか？', points: [P.eun, qw('어디', 'どこ'), P.imnikka] },
+          { id: 'air-10-ex2', ko: '호텔은 명동입니다.', kana: 'ホテルン ミョンドンイムニダ', ja: 'ホテルは明洞です。', points: [P.eun, P.imnida] },
+        ],
+      },
+      {
+        id: 'air-11', ko: '출구', kana: 'チュルグ', ja: '出口',
+        related: [{ type: 'ant', ko: '입구', kana: 'イプク', ja: '入口' }],
+        examples: [
+          { id: 'air-11-ex1', ko: '출구는 어디입니까?', kana: 'チュルグヌン オディイムニッカ？', ja: '出口はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
+          { id: 'air-11-ex2', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+        ],
+      },
+    ],
+    dialogue: [
+      { id: 'air-d01', speaker: 'A', ko: '안녕하십니까. 여권 보여 주세요.', kana: 'アンニョンハシムニッカ。ヨックォン ボヨ ジュセヨ', ja: 'こんにちは。パスポートを見せてください。' },
+      { id: 'air-d02', speaker: 'B', key: true, ko: '네, 여기 있습니다.', kana: 'ネ、ヨギ イッスムニダ', ja: 'はい、どうぞ。', points: [P.itseumnida] },
+      { id: 'air-d03', speaker: 'A', key: true, ko: '일본 사람입니까?', kana: 'イルボン サラミムニッカ？', ja: '日本人ですか？', points: [P.imnikka] },
+      { id: 'air-d04', speaker: 'B', key: true, ko: '네, 저는 일본 사람입니다.', kana: 'ネ、チョヌン イルボン サラミムニダ', ja: 'はい、私は日本人です。', points: [P.jeo, P.neun, P.imnida] },
+      { id: 'air-d05', speaker: 'A', key: true, ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？', points: [P.eun, qw('무엇', '何'), P.imnikka] },
+      { id: 'air-d06', speaker: 'B', key: true, ko: '관광입니다.', kana: 'クァングァンイムニダ', ja: '観光です。', points: [P.imnida] },
+      { id: 'air-d07', speaker: 'A', ko: '학생입니까?', kana: 'ハクセンイムニッカ？', ja: '学生ですか？' },
+      { id: 'air-d08', speaker: 'B', key: true, ko: '아니요, 학생이 아닙니다. 회사원입니다.', kana: 'アニヨ、ハクセンイ アニムニダ。フェサウォニムニダ', ja: 'いいえ、学生ではありません。会社員です。', points: [P.anida, P.imnida] },
+      { id: 'air-d09', speaker: 'A', key: true, ko: '며칠 있습니까?', kana: 'ミョチル イッスムニッカ？', ja: '何日滞在しますか？', points: [qw('며칠', '何日'), P.seumnikka] },
+      {
+        id: 'air-d10', speaker: 'B', key: true, ko: '일주일 있습니다.', kana: 'イルチュイル イッスムニダ', ja: '1週間です。',
+        points: [
+          { match: '일주일', title: '일주일：1週間', body: '일（1）＋주일（週）。日数は漢数詞で言う。「基本単語 › 漢数詞」で覚えよう。' },
+          P.itseumnida,
+        ],
+      },
+      { id: 'air-d11', speaker: 'A', key: true, ko: '호텔은 어디입니까?', kana: 'ホテルン オディイムニッカ？', ja: 'ホテルはどこですか？', points: [P.eun, qw('어디', 'どこ'), P.imnikka] },
+      { id: 'air-d12', speaker: 'B', ko: '명동 호텔입니다.', kana: 'ミョンドン ホテリムニダ', ja: '明洞のホテルです。' },
+      { id: 'air-d13', speaker: 'A', ko: '네, 감사합니다.', kana: 'ネ、カムサハムニダ', ja: 'はい、ありがとうございます。' },
+      {
+        id: 'air-d14', speaker: 'B', key: true, ko: '감사합니다. 출구는 어디입니까?', kana: 'カムサハムニダ。チュルグヌン オディイムニッカ？', ja: 'ありがとうございます。出口はどこですか？',
+        points: [
+          { match: '합니다', title: '감사합니다：ありがとうございます', body: '감사（感謝）＋합니다（します）。', ref: 'conj-hamnida' },
+          P.neun, qw('어디', 'どこ'), P.imnikka,
+        ],
+      },
+      { id: 'air-d15', speaker: 'A', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。' },
+    ],
+  },
 ]
 
 // ---- 練習・復習用の共通形 ----
 
 export type Item = {
   id: string
-  kind: 'word' | 'sentence'
+  kind: 'word' | 'sentence' | 'basic'
   sceneId: string
   ko: string
   kana: string
@@ -508,7 +647,12 @@ export type Item = {
 export const allItems: Item[] = scenes.flatMap((s) => [
   ...s.words.map((w): Item => ({ id: w.id, kind: 'word', sceneId: s.id, ko: w.ko, kana: w.kana, ja: w.ja, note: w.note })),
   ...keySentences(s).map((e): Item => ({ id: e.id, kind: 'sentence', sceneId: s.id, ko: e.ko, kana: e.kana, ja: e.ja })),
-])
+]).concat(
+  // 基本単語（sceneId にはカテゴリidを入れる → siblings() がそのまま同じカテゴリのダミーを返す）
+  basicCategories.flatMap((c) =>
+    basicWords(c).map((b): Item => ({ id: b.id, kind: 'basic', sceneId: c.id, ko: b.ko, kana: b.kana, ja: b.ja, note: b.note })),
+  ),
+)
 
 const itemMap = new Map(allItems.map((i) => [i.id, i]))
 
