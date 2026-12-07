@@ -265,3 +265,9 @@ main { padding: 16px; }
 .eojeol { white-space: nowrap; }
 .segmented button { white-space: nowrap; }
 .gtable { word-break: keep-all; }
+
+/* 訳のタップ切替 */
+.tap-reveal { display: block; width: 100%; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.tap-reveal.shown { color: var(--muted); }
+.word-card .tap-reveal.shown { color: var(--ink); }
+.icon-play.big { width: 56px; height: 56px; font-size: 1.5rem; margin: 14px auto 0; display: flex; align-items: center; justify-content: center; }

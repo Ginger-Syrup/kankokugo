@@ -4,6 +4,7 @@ import { RATES, speak } from '../lib/speech'
 import type { Settings } from '../lib/store'
 import GrammarSheet from './GrammarSheet'
 import Reveal from './Reveal'
+import TapReveal from './TapReveal'
 
 type Segment = { text: string; point?: GrammarPoint }
 
@@ -85,9 +86,9 @@ export default function SentenceCard({
         {s.kana}
       </Reveal>
       {showJa && (
-        <Reveal key={`j-${s.id}-${settings.showJa}`} show={settings.showJa} className="sentence-ja">
+        <TapReveal key={`j-${s.id}`} className="sentence-ja">
           {s.ja}
-        </Reveal>
+        </TapReveal>
       )}
       {open && <GrammarSheet point={open} onClose={() => setOpen(null)} onOpenTopic={onOpenTopic} />}
     </div>

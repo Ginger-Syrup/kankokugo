@@ -14,7 +14,6 @@ export type Settings = {
   /** 静かモード：発話の代わりにタイル並べ替えで練習 */
   quiet: boolean
   showKana: boolean
-  showJa: boolean
   autoPlay: boolean
   speed: Speed
 }
@@ -34,7 +33,7 @@ const INTERVALS = [1, 2, 4, 7, 15, 30, 60]
 
 const initial: AppData = {
   cards: {},
-  settings: { quiet: false, showKana: true, showJa: true, autoPlay: true, speed: 'normal' },
+  settings: { quiet: false, showKana: true, autoPlay: true, speed: 'normal' },
   streak: { lastDay: '', count: 0 },
   shadowing: {},
 }

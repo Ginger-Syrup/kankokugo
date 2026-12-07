@@ -3,9 +3,9 @@ import type { AppStore } from '../lib/store'
 
 const SPEEDS: Speed[] = ['slow', 'normal', 'fast']
 
-/** 読み・訳の表示切替と音声の速さ切替 */
+/** 読みの表示切替と音声の速さ切替（訳は各所でタップ切替） */
 export default function StudyToolbar({ store }: { store: AppStore }) {
-  const { showKana, showJa, speed } = store.data.settings
+  const { showKana, speed } = store.data.settings
   return (
     <div className="toolbar">
       <div className="chip-group" role="group" aria-label="表示">
@@ -15,13 +15,6 @@ export default function StudyToolbar({ store }: { store: AppStore }) {
           onClick={() => store.setSettings({ showKana: !showKana })}
         >
           読み
-        </button>
-        <button
-          className={`chip ${showJa ? 'on' : ''}`}
-          aria-pressed={showJa}
-          onClick={() => store.setSettings({ showJa: !showJa })}
-        >
-          訳
         </button>
       </div>
       <div className="segmented" role="group" aria-label="音声の速さ">

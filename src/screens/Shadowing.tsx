@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Nav } from '../App'
 import Reveal from '../components/Reveal'
+import TapReveal from '../components/TapReveal'
 import StudyToolbar from '../components/StudyToolbar'
 import { scenes } from '../data/scenes'
 import { RATES, speak, stopSpeaking } from '../lib/speech'
@@ -155,9 +156,7 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
               <Reveal key={`k-${i}-${settings.showKana}`} show={settings.showKana} className="bubble-kana">
                 {l.kana}
               </Reveal>
-              <Reveal key={`j-${i}-${settings.showJa}`} show={settings.showJa} className="bubble-ja">
-                {l.ja}
-              </Reveal>
+              <TapReveal className="bubble-ja">{l.ja}</TapReveal>
             </div>
           </div>
         ))}
