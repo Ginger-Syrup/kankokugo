@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { RATES, canSpeak, speak } from '../lib/speech'
 import type { Settings } from '../lib/store'
-import Reveal from './Reveal'
 import TapReveal from './TapReveal'
 
 type WordLike = { id: string; ko: string; kana: string; ja: string; note?: string; grammar?: { title: string; body: string } }
@@ -35,9 +34,9 @@ export default function WordCard({
   return (
     <div className="card word-card">
       <div className="ko-big">{w.ko}</div>
-      <Reveal key={`k-${w.id}-${settings.showKana}`} show={settings.showKana} className="kana-big">
+      <TapReveal key={`k-${w.id}`} className="kana-big" what="読み" initialShown>
         {w.kana}
-      </Reveal>
+      </TapReveal>
       {showJa && (
         <TapReveal key={`j-${w.id}`} className="ja-big">
           {w.ja}
@@ -46,7 +45,7 @@ export default function WordCard({
       {showNote && w.note && <div className="note">{w.note}</div>}
       {canSpeak ? (
         <button className="icon-play big" aria-label="再生" onClick={() => speak(w.ko, { rate })}>
-          🔊
+          🗣️
         </button>
       ) : (
         <p className="muted small">このブラウザは音声再生に対応していません</p>

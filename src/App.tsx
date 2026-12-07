@@ -47,7 +47,7 @@ export default function App() {
           onClick={() => store.setSettings({ quiet: !quiet })}
           aria-label="モード切替"
         >
-          {quiet ? '🤫 静か' : '🗣 声出し'}
+          {quiet ? '🤫 静か' : '🎤 声出し'}
         </button>
       </header>
       <main>

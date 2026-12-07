@@ -3,7 +3,6 @@ import type { GrammarPoint, Sentence } from '../data/scenes'
 import { RATES, speak } from '../lib/speech'
 import type { Settings } from '../lib/store'
 import GrammarSheet from './GrammarSheet'
-import Reveal from './Reveal'
 import TapReveal from './TapReveal'
 
 type Segment = { text: string; point?: GrammarPoint }
@@ -61,7 +60,7 @@ export default function SentenceCard({
       <div className="sentence-head">
         {label && <span className="sentence-label">{label}</span>}
         <button className="icon-play" aria-label="再生" onClick={() => speak(s.ko, { rate: RATES[settings.speed] })}>
-          🔊
+          🗣️
         </button>
       </div>
       <div className="sentence-ko">
@@ -82,9 +81,9 @@ export default function SentenceCard({
           </span>
         ))}
       </div>
-      <Reveal key={`k-${s.id}-${settings.showKana}`} show={settings.showKana} className="sentence-kana">
+      <TapReveal key={`k-${s.id}`} className="sentence-kana" what="読み" initialShown>
         {s.kana}
-      </Reveal>
+      </TapReveal>
       {showJa && (
         <TapReveal key={`j-${s.id}`} className="sentence-ja">
           {s.ja}

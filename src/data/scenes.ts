@@ -10,6 +10,9 @@ export type GrammarPoint = {
 
 export type Sentence = { id: string; ko: string; kana: string; ja: string; points?: GrammarPoint[] }
 
+/** 類義語（syn）・対義語（ant） */
+export type RelatedWord = { type: 'syn' | 'ant'; ko: string; kana: string; ja: string }
+
 export type VocabWord = {
   id: string
   ko: string
@@ -17,6 +20,7 @@ export type VocabWord = {
   ja: string
   note?: string
   grammar?: { title: string; body: string }
+  related?: RelatedWord[]
   examples: [Sentence, Sentence]
 }
 
@@ -59,6 +63,10 @@ export const scenes: Scene[] = [
           title: '-세요：ていねいな言い方',
           body: '안녕（安寧＝元気・無事）＋하세요（〜でいらっしゃいます）。直訳すると「お元気でいらっしゃいますか」。',
         },
+        related: [
+          { type: 'syn', ko: '안녕', kana: 'アンニョン', ja: 'やあ／バイバイ（親しい相手に）' },
+          { type: 'syn', ko: '안녕하십니까', kana: 'アンニョンハシムニッカ', ja: 'こんにちは（よりかしこまった形）' },
+        ],
         examples: [
           {
             id: 'greeting-01-ex1',
@@ -86,6 +94,10 @@ export const scenes: Scene[] = [
           title: '去る人と残る人で言い分ける',
           body: '相手が去る → 가세요（行ってください）。自分が去って相手が残る → 계세요（いてください）。',
         },
+        related: [
+          { type: 'ant', ko: '안녕히 계세요', kana: 'アンニョンイ ケセヨ', ja: 'さようなら（残る人に）' },
+          { type: 'syn', ko: '잘 가', kana: 'チャル ガ', ja: 'じゃあね（親しい相手を見送るとき）' },
+        ],
         examples: [
           {
             id: 'greeting-02-ex1',
@@ -119,6 +131,10 @@ export const scenes: Scene[] = [
           title: '去る人と残る人で言い分ける',
           body: '相手が去る → 가세요（行ってください）。自分が去って相手が残る → 계세요（いてください）。',
         },
+        related: [
+          { type: 'ant', ko: '안녕히 가세요', kana: 'アンニョンイ カセヨ', ja: 'さようなら（去る人に）' },
+          { type: 'syn', ko: '잘 있어', kana: 'チャリッソ', ja: 'じゃあね（親しい相手と別れるとき）' },
+        ],
         examples: [
           {
             id: 'greeting-03-ex1',
@@ -145,6 +161,10 @@ export const scenes: Scene[] = [
           title: '-ㅂ니다／-습니다：かしこまった丁寧形',
           body: '감사（感謝）＋합니다（します）。接客・初対面などで使う一番丁寧な語尾。',
         },
+        related: [
+          { type: 'syn', ko: '고맙습니다', kana: 'コマプスムニダ', ja: 'ありがとうございます（固有語の言い方）' },
+          { type: 'syn', ko: '고마워요', kana: 'コマウォヨ', ja: 'ありがとう（やわらかい言い方）' },
+        ],
         examples: [
           {
             id: 'greeting-04-ex1',
@@ -174,6 +194,10 @@ export const scenes: Scene[] = [
           title: '名詞＋하다＝〜する',
           body: '죄송（恐縮）＋하다。감사하다、공부하다（勉強する）のように、名詞に 하다 を付けると動詞・形容詞になる。',
         },
+        related: [
+          { type: 'syn', ko: '미안합니다', kana: 'ミアナムニダ', ja: 'すみません（죄송합니다より軽い）' },
+          { type: 'syn', ko: '미안해요', kana: 'ミアネヨ', ja: 'ごめんなさい' },
+        ],
         examples: [
           {
             id: 'greeting-05-ex1',
@@ -205,6 +229,10 @@ export const scenes: Scene[] = [
           title: '-아요／-어요：やわらかい丁寧形',
           body: '日常会話で一番よく使う丁寧語尾。同じ形のまま、語尾を上げれば疑問文になる。',
         },
+        related: [
+          { type: 'syn', ko: '문제없어요', kana: 'ムンジェオプソヨ', ja: '問題ないです' },
+          { type: 'ant', ko: '안 괜찮아요', kana: 'アン ケンチャナヨ', ja: '大丈夫じゃないです' },
+        ],
         examples: [
           {
             id: 'greeting-06-ex1',
@@ -234,6 +262,9 @@ export const scenes: Scene[] = [
           title: '-겠-：控えめな気持ち',
           body: '처음（初めて）＋뵙다（お目にかかる）＋겠＋습니다。겠 は話し手の意志や控えめな気持ちを表す。',
         },
+        related: [
+          { type: 'syn', ko: '반갑습니다', kana: 'パンガプスムニダ', ja: 'お会いできてうれしいです（かしこまった形）' },
+        ],
         examples: [
           {
             id: 'greeting-07-ex1',
@@ -265,6 +296,10 @@ export const scenes: Scene[] = [
           title: '-아서／-어서：〜して（理由）',
           body: '만나다（会う）＋아서 → 만나서（会えて）。반갑다（会えてうれしい）→ 반가워요。',
         },
+        related: [
+          { type: 'syn', ko: '반갑습니다', kana: 'パンガプスムニダ', ja: 'お会いできてうれしいです（かしこまった形）' },
+          { type: 'syn', ko: '반가워', kana: 'パンガウォ', ja: '会えてうれしい（親しい相手に）' },
+        ],
         examples: [
           {
             id: 'greeting-08-ex1',
@@ -298,6 +333,9 @@ export const scenes: Scene[] = [
           title: '잘＋動詞：しっかり〜する',
           body: '잘（よく・しっかり）＋먹다（食べる）＋겠습니다。「しっかりいただきます」の意味。',
         },
+        related: [
+          { type: 'ant', ko: '잘 먹었습니다', kana: 'チャル モゴッスムニダ', ja: 'ごちそうさまでした' },
+        ],
         examples: [
           {
             id: 'greeting-09-ex1',
@@ -329,6 +367,10 @@ export const scenes: Scene[] = [
           title: '-아요／-어요は勧誘にも使える',
           body: '또（また）＋만나요。同じ形が文脈で「〜します」「〜しますか？」「〜しましょう」になる。',
         },
+        related: [
+          { type: 'syn', ko: '또 봐요', kana: 'ト バヨ', ja: 'また会いましょう' },
+          { type: 'syn', ko: '다음에 봐요', kana: 'タウメ バヨ', ja: 'また今度' },
+        ],
         examples: [
           {
             id: 'greeting-10-ex1',

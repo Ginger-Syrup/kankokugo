@@ -1,5 +1,5 @@
 import type { Nav, Route } from '../App'
-import Reveal from '../components/Reveal'
+import TapReveal from '../components/TapReveal'
 import { findGrammar, grammarCategories } from '../data/grammar'
 import { RATES, speak } from '../lib/speech'
 import type { AppStore } from '../lib/store'
@@ -71,11 +71,11 @@ export default function GrammarTopicScreen({
               {sec.examples.map((e, j) => (
                 <li key={j}>
                   <button className="gex-ko" onClick={() => speak(e.ko, { rate: RATES[settings.speed] })}>
-                    🔊 {e.ko}
+                    🗣️ {e.ko}
                   </button>
-                  <Reveal key={`k-${j}-${settings.showKana}`} show={settings.showKana} className="gex-kana">
+                  <TapReveal className="gex-kana" what="読み" initialShown>
                     {e.kana}
-                  </Reveal>
+                  </TapReveal>
                   <div className="gex-ja">{e.ja}</div>
                 </li>
               ))}

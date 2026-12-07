@@ -68,7 +68,7 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
                 </span>
               )}
               <button className="wl-play" aria-label="再生" onClick={() => speak(w.ko, { rate: RATES[settings.speed] })}>
-                🔊
+                🗣️
               </button>
             </li>
           )

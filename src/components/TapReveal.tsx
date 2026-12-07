@@ -1,22 +1,26 @@
 import { useState, type ReactNode } from 'react'
 
-/** 最初は隠しておき、タップするたびに表示／非表示を切り替える（訳用） */
+/** タップするたびに表示／非表示を切り替える（訳・読み用） */
 export default function TapReveal({
   children,
   className = '',
-  label = 'タップで訳を表示',
+  what = '訳',
+  initialShown = false,
 }: {
   children: ReactNode
   className?: string
-  label?: string
+  /** 何を隠すか（ラベル用）：'訳' | '読み' */
+  what?: string
+  /** 最初から見せておくか */
+  initialShown?: boolean
 }) {
-  const [shown, setShown] = useState(false)
+  const [shown, setShown] = useState(initialShown)
   return (
     <button
       type="button"
       className={`${className} tap-reveal ${shown ? 'shown' : 'reveal-hidden'}`}
       onClick={() => setShown(!shown)}
-      aria-label={shown ? '訳を隠す' : label}
+      aria-label={shown ? `${what}を隠す` : `${what}を表示`}
       aria-expanded={shown}
     >
       {shown ? (
@@ -26,7 +30,7 @@ export default function TapReveal({
           <span className="reveal-blur" aria-hidden>
             {children}
           </span>
-          <span className="reveal-label">{label}</span>
+          <span className="reveal-label">タップで{what}を表示</span>
         </>
       )}
     </button>

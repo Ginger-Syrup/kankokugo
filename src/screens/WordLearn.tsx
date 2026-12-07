@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { Nav } from '../App'
+import RelatedWords from '../components/RelatedWords'
 import SentenceCard from '../components/SentenceCard'
 import StudyToolbar from '../components/StudyToolbar'
 import WordCard from '../components/WordCard'
@@ -45,6 +46,7 @@ export default function WordLearn({
       <StudyToolbar store={store} />
 
       <WordCard key={w.id} word={w} settings={settings} />
+      <RelatedWords items={w.related} settings={settings} />
 
       <h2 className="section-title">例文</h2>
       {w.examples.map((e, i) => (
