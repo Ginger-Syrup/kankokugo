@@ -1,11 +1,10 @@
 import type { Nav } from '../App'
 import { scenes, sceneSentences } from '../data/scenes'
-import { RATES, speak } from '../lib/speech'
 import type { AppStore } from '../lib/store'
 
 export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; nav: Nav; sceneId: string }) {
   const scene = scenes.find((s) => s.id === sceneId)!
-  const { cards, settings } = store.data
+  const { cards } = store.data
   const back = { name: 'scene', sceneId } as const
 
   const sentences = sceneSentences(scene)
@@ -33,7 +32,7 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
           </div>
         </div>
         <div className="row">
-          <button className="btn primary" onClick={() => nav({ name: 'learnWords', sceneId, index: 0 })}>
+          <button className="btn primary" onClick={() => nav({ name: 'wordList', sceneId })}>
             覚える
           </button>
           <button
@@ -83,24 +82,6 @@ export default function SceneScreen({ store, nav, sceneId }: { store: AppStore; 
         </button>
       </section>
 
-      <h2 className="section-title">このシーンの単語・表現</h2>
-      <ul className="phrase-list">
-        {scene.words.map((w, i) => (
-          <li key={w.id}>
-            <button className="phrase-row" onClick={() => nav({ name: 'learnWords', sceneId, index: i })}>
-              <span className={`dot lv${Math.min(cards[w.id]?.level ?? -1, 3)}`} />
-              <span className="pr-text">
-                <span className="ko">{w.ko}</span>
-                <span className="kana">{w.kana}</span>
-                <span className="ja">{w.ja}</span>
-              </span>
-            </button>
-            <button className="icon-btn" aria-label="再生" onClick={() => speak(w.ko, { rate: RATES[settings.speed] })}>
-              🔊
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

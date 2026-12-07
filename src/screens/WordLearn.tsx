@@ -32,8 +32,8 @@ export default function WordLearn({
   return (
     <div className="stack">
       <div className="row between">
-        <button className="back" onClick={() => nav({ name: 'scene', sceneId })}>
-          ‹ {scene.title}
+        <button className="back" onClick={() => nav({ name: 'wordList', sceneId })}>
+          ‹ 単語一覧
         </button>
         <span className="muted">
           単語 {index + 1} / {scene.words.length}

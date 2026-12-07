@@ -271,3 +271,18 @@ main { padding: 16px; }
 .tap-reveal.shown { color: var(--muted); }
 .word-card .tap-reveal.shown { color: var(--ink); }
 .icon-play.big { width: 56px; height: 56px; font-size: 1.5rem; margin: 14px auto 0; display: flex; align-items: center; justify-content: center; }
+
+/* ---- 単語一覧（単語帳風） ---- */
+.word-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.word-list li { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.word-list li:last-child { border-bottom: 0; }
+.wl-main {
+  flex: 1; display: grid; grid-template-columns: 30px minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; align-items: center;
+  background: none; border: 0; padding: 12px 4px 12px 10px; text-align: left; min-height: 64px;
+}
+.wl-no { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wl-head { display: flex; flex-direction: column; min-width: 0; }
+.wl-ko { font-size: 1.1rem; font-weight: 700; word-break: keep-all; }
+.wl-kana { font-size: .75rem; color: var(--accent); }
+.wl-ja { font-size: .9rem; line-height: 1.4; border-left: 2px solid var(--line); padding-left: 10px; }
+.wl-play { background: none; border: 0; padding: 0 12px; font-size: 1.1rem; }

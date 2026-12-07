@@ -3,6 +3,7 @@ import { useAppData } from './lib/store'
 import Home from './screens/Home'
 import SceneScreen from './screens/SceneScreen'
 import WordLearn from './screens/WordLearn'
+import WordList from './screens/WordList'
 import SentenceLearn from './screens/SentenceLearn'
 import Practice from './screens/Practice'
 import Shadowing from './screens/Shadowing'
@@ -13,6 +14,7 @@ import GrammarTopicScreen from './screens/GrammarTopic'
 export type Route =
   | { name: 'home' }
   | { name: 'scene'; sceneId: string }
+  | { name: 'wordList'; sceneId: string }
   | { name: 'learnWords'; sceneId: string; index: number }
   | { name: 'learnSentences'; sceneId: string; index: number }
   | { name: 'practice'; title: string; ids: string[]; back: Route }
@@ -51,6 +53,7 @@ export default function App() {
       <main>
         {route.name === 'home' && <Home store={store} nav={nav} />}
         {route.name === 'scene' && <SceneScreen store={store} nav={nav} sceneId={route.sceneId} />}
+        {route.name === 'wordList' && <WordList store={store} nav={nav} sceneId={route.sceneId} />}
         {route.name === 'learnWords' && (
           <WordLearn store={store} nav={nav} sceneId={route.sceneId} index={route.index} openTopic={openTopic} />
         )}
