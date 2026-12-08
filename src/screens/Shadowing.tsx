@@ -10,9 +10,9 @@ import type { AppStore } from '../lib/store'
 type Mode = 'koja' | 'ko' | 'fast'
 
 const MODES: { id: Mode; label: string; help: string }[] = [
-  { id: 'koja', label: '① 通し（韓→日）', help: '1行ごとに韓国語のあと日本語訳が流れます。意味を確かめながら聞こう。' },
+  { id: 'koja', label: '① 通し（韓→日→韓）', help: '1行ごとに 韓国語 → 日本語訳 → もう一度韓国語 の順に流れます。2回目の韓国語に合わせて声に出そう。' },
   { id: 'ko', label: '② 韓国語のみ', help: '韓国語だけを通して再生。音声に少し遅れて、かぶせるように声に出そう。' },
-  { id: 'fast', label: '③ 早め通し（韓→日）', help: '①と同じ「韓国語→日本語」を早めの速さで再生。慣れてきたら挑戦しよう。' },
+  { id: 'fast', label: '③ 早め通し（韓→日→韓）', help: '①と同じ 韓国語 → 日本語 → 韓国語 を早めの速さで再生。慣れてきたら挑戦しよう。' },
 ]
 
 /** ③ の速さ（韓国語・日本語とも設定の「早め」より少し速く） */
@@ -82,7 +82,14 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
       say(lines[i].ko, 'ko-KR', koRate, myGen, () => {
         if (withJa) {
           const gap = mode === 'fast' ? 200 : 300
-          later(() => say(lines[i].ja, 'ja-JP', jaRate, myGen, () => later(() => step(i + 1), gap + 200)), gap)
+          // 韓国語 → 日本語 → もう一度韓国語
+          later(
+            () =>
+              say(lines[i].ja, 'ja-JP', jaRate, myGen, () =>
+                later(() => say(lines[i].ko, 'ko-KR', koRate, myGen, () => later(() => step(i + 1), gap + 200)), gap),
+              ),
+            gap,
+          )
         } else {
           later(() => step(i + 1), 400)
         }
