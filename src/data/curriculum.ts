@@ -36,13 +36,13 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    no: 2, title: 'ホテルのチェックイン', emoji: '🏨',
+    no: 2, title: 'ホテルのチェックイン', emoji: '🏨', sceneId: 'hotel',
     grammar: [
       g('particle-i-ga', '이/가（〜が）'),
       g('g-yeyo', '예요/이에요（〜です）'),
       g('particle-e', '에（〜に：場所・時間）'),
       g('particle-ui', '의（〜の）'),
-      g('g-sino-numbers', '漢数詞（部屋番号・時刻）'),
+      g('g-sino-numbers', '漢数詞（部屋番号・階）'),
     ],
   },
   {
