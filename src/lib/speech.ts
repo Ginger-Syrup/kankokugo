@@ -27,6 +27,8 @@ export type SpeakOptions = SpeakEvents & { rate?: number; /** 既定は韓国語
 
 export type Speed = 'slow' | 'normal' | 'fast'
 export const RATES: Record<Speed, number> = { slow: 0.7, normal: 0.95, fast: 1.25 }
+/** 日本語の読み上げ速度（シャドーイングの訳用） */
+export const JA_RATES: Record<Speed, number> = { slow: 0.8, normal: 1.05, fast: 1.35 }
 export const SPEED_LABELS: Record<Speed, string> = { slow: 'ゆっくり', normal: '普通', fast: '早め' }
 
 function doSpeak(text: string, ev: SpeakOptions) {

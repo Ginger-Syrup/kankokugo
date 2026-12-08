@@ -3,7 +3,7 @@ import type { Nav } from '../App'
 import StudyToolbar from '../components/StudyToolbar'
 import TapReveal from '../components/TapReveal'
 import { scenes } from '../data/scenes'
-import { RATES, speak, stopSpeaking } from '../lib/speech'
+import { JA_RATES, RATES, speak, stopSpeaking } from '../lib/speech'
 import type { AppStore } from '../lib/store'
 
 /** ① 通し（韓国語→日本語）② 韓国語のみ ③ 早め通し */
@@ -12,11 +12,12 @@ type Mode = 'koja' | 'ko' | 'fast'
 const MODES: { id: Mode; label: string; help: string }[] = [
   { id: 'koja', label: '① 通し（韓→日）', help: '1行ごとに韓国語のあと日本語訳が流れます。意味を確かめながら聞こう。' },
   { id: 'ko', label: '② 韓国語のみ', help: '韓国語だけを通して再生。音声に少し遅れて、かぶせるように声に出そう。' },
-  { id: 'fast', label: '③ 早め通し', help: '韓国語だけを早めの速さで通して再生。慣れてきたら挑戦しよう。' },
+  { id: 'fast', label: '③ 早め通し（韓→日）', help: '①と同じ「韓国語→日本語」を早めの速さで再生。慣れてきたら挑戦しよう。' },
 ]
 
-/** ③ の速さ。設定の「早め」と同じかそれより速く */
-const FAST_RATE = Math.max(RATES.fast, 1.3)
+/** ③ の速さ（韓国語・日本語とも設定の「早め」より少し速く） */
+const FAST_KO = 1.3
+const FAST_JA = 1.4
 
 export default function Shadowing({ store, nav, sceneId }: { store: AppStore; nav: Nav; sceneId: string }) {
   const scene = scenes.find((s) => s.id === sceneId)!
@@ -65,7 +66,9 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
     const myGen = ++gen.current
     setRunning(true)
     setFinished(false)
-    const rate = mode === 'fast' ? FAST_RATE : RATES[settings.speed]
+    const koRate = mode === 'fast' ? FAST_KO : RATES[settings.speed]
+    const jaRate = mode === 'fast' ? FAST_JA : JA_RATES[settings.speed]
+    const withJa = mode !== 'ko'
     const step = (i: number) => {
       if (gen.current !== myGen) return
       if (i >= lines.length) {
@@ -76,11 +79,12 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
         return
       }
       setCurrent(i)
-      say(lines[i].ko, 'ko-KR', rate, myGen, () => {
-        if (mode === 'koja') {
-          later(() => say(lines[i].ja, 'ja-JP', 1.05, myGen, () => later(() => step(i + 1), 500)), 300)
+      say(lines[i].ko, 'ko-KR', koRate, myGen, () => {
+        if (withJa) {
+          const gap = mode === 'fast' ? 200 : 300
+          later(() => say(lines[i].ja, 'ja-JP', jaRate, myGen, () => later(() => step(i + 1), gap + 200)), gap)
         } else {
-          later(() => step(i + 1), mode === 'fast' ? 250 : 400)
+          later(() => step(i + 1), 400)
         }
       })
     }

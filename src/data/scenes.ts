@@ -375,12 +375,12 @@ export const scenes: Scene[] = [
           },
           {
             id: 'greeting-09-ex2',
-            ko: '잘 먹었습니다. 정말 맛있었어요.',
-            kana: 'チャル モゴッスムニダ。チョンマル マシッソッソヨ',
-            ja: 'ごちそうさまでした。本当においしかったです。',
+            ko: '어머니, 잘 먹겠습니다.',
+            kana: 'オモニ、チャル モッケッスムニダ',
+            ja: 'お母さん、いただきます。',
             points: [
-              P.past,
-              { match: '었어요', title: '-었어요：〜でした（過去・해요体）', body: '맛있다 → 맛있었어요（おいしかったです）。過去の 었 ＋ 어요。', ref: 'conj-past' },
+              { match: '겠', title: '-겠-：控えめな気持ち・意志', body: '먹다（食べる）＋겠＋습니다。「いただきます」の決まった言い方。' },
+              P.seumnida,
             ],
           },
         ],
@@ -518,7 +518,10 @@ export const scenes: Scene[] = [
         id: 'air-01', ko: '여권', kana: 'ヨックォン', ja: 'パスポート',
         examples: [
           { id: 'air-01-ex1', ko: '여권 여기 있습니다.', kana: 'ヨックォン ヨギ イッスムニダ', ja: 'パスポート、こちらです。', points: [P.itseumnida] },
-          { id: 'air-01-ex2', ko: '이것은 제 여권입니다.', kana: 'イゴスン チェ ヨックォニムニダ', ja: 'これは私のパスポートです。', points: [P.eun, P.myJe, P.imnida] },
+          {
+            id: 'air-01-ex2', ko: '이것은 제 여권이 아닙니다.', kana: 'イゴスン チェ ヨックォニ アニムニダ', ja: 'これは私のパスポートではありません。',
+            points: [{ match: '이것', title: '이것：これ', body: '이것（これ）・그것（それ）・저것（あれ）。会話では 이거 とも言う。', ref: 'pronoun-demonstrative' }, P.eun, P.myJe, P.anida],
+          },
         ],
       },
       {
@@ -526,7 +529,7 @@ export const scenes: Scene[] = [
         note: '決まり文句として覚えよう。審査官や係員がよく使う。',
         examples: [
           { id: 'air-02-ex1', ko: '여권 보여 주세요.', kana: 'ヨックォン ボヨ ジュセヨ', ja: 'パスポートを見せてください。', points: [P.juseyo] },
-          { id: 'air-02-ex2', ko: '티켓 보여 주세요.', kana: 'ティケッ ポヨ ジュセヨ', ja: 'チケットを見せてください。', points: [P.juseyo] },
+          { id: 'air-02-ex2', ko: '티켓도 보여 주세요.', kana: 'ティケット ボヨ ジュセヨ', ja: 'チケットも見せてください。', points: [P.do, P.juseyo] },
         ],
       },
       {
@@ -536,7 +539,7 @@ export const scenes: Scene[] = [
         related: [{ type: 'syn', ko: '여기요', kana: 'ヨギヨ', ja: 'どうぞ・すみません（呼びかけ）' }],
         examples: [
           { id: 'air-03-ex1', ko: '네, 여기 있습니다.', kana: 'ネ、ヨギ イッスムニダ', ja: 'はい、どうぞ。', points: [P.itseumnida] },
-          { id: 'air-03-ex2', ko: '여권은 여기 있습니다.', kana: 'ヨックォヌン ヨギ イッスムニダ', ja: 'パスポートはここにあります。', points: [P.eun, P.itseumnida] },
+          { id: 'air-03-ex2', ko: '서류는 여기 있습니다.', kana: 'ソリュヌン ヨギ イッスムニダ', ja: '書類はこちらです。', points: [P.neun, P.itseumnida] },
         ],
       },
       {
@@ -544,22 +547,31 @@ export const scenes: Scene[] = [
         related: [{ type: 'ant', ko: '출국 심사', kana: 'チュルグク シムサ', ja: '出国審査' }],
         examples: [
           { id: 'air-04-ex1', ko: '입국 심사는 어디입니까?', kana: 'イプクク シムサヌン オディイムニッカ？', ja: '入国審査はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
-          { id: 'air-04-ex2', ko: '입국 심사는 저기입니다.', kana: 'イプクク シムサヌン チョギイムニダ', ja: '入国審査はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+          {
+            id: 'air-04-ex2', ko: '입국 심사는 오래 걸립니까?', kana: 'イプクク シムサヌン オレ コルリムニッカ？', ja: '入国審査は時間がかかりますか？',
+            points: [P.neun, { match: '걸립니까', title: '걸립니까?：かかりますか', body: '걸리다（時間がかかる）＋ㅂ니까?。パッチムのない語幹には ㅂ니다／ㅂ니까 が付く。오래 は「長く」。', ref: 'conj-hamnida' }],
+          },
         ],
       },
       {
         id: 'air-05', ko: '목적', kana: 'モクチョク', ja: '目的',
         examples: [
           { id: 'air-05-ex1', ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？', points: [P.eun, qw('무엇', '何'), P.imnikka] },
-          { id: 'air-05-ex2', ko: '목적은 관광입니다.', kana: 'モクチョグン クァングァンイムニダ', ja: '目的は観光です。', points: [P.eun, P.imnida] },
+          { id: 'air-05-ex2', ko: '목적은 관광이 아닙니다. 출장입니다.', kana: 'モクチョグン クァングァンイ アニムニダ。チュルチャンイムニダ', ja: '目的は観光ではありません。出張です。', points: [P.eun, P.anida, P.imnida] },
         ],
       },
       {
         id: 'air-06', ko: '관광', kana: 'クァングァン', ja: '観光',
         related: [{ type: 'syn', ko: '여행', kana: 'ヨヘン', ja: '旅行' }],
         examples: [
-          { id: 'air-06-ex1', ko: '관광입니다.', kana: 'クァングァンイムニダ', ja: '観光です。', points: [P.imnida] },
-          { id: 'air-06-ex2', ko: '출장이 아닙니다. 관광입니다.', kana: 'チュルチャンイ アニムニダ。クァングァンイムニダ', ja: '出張ではありません。観光です。', points: [P.anida, P.imnida] },
+          {
+            id: 'air-06-ex1', ko: '서울 관광은 처음입니다.', kana: 'ソウル クァングァンウン チョウミムニダ', ja: 'ソウル観光は初めてです。',
+            points: [P.eun, { match: '처음', title: '처음：初めて', body: '처음 뵙겠습니다（はじめまして）の 처음。처음입니다 で「初めてです」。' }, P.imnida],
+          },
+          {
+            id: 'air-06-ex2', ko: '오늘은 관광합니다.', kana: 'オヌルン クァングァンハムニダ', ja: '今日は観光します。',
+            points: [P.eun, { match: '합니다', title: '관광합니다：観光します', body: '名詞＋하다 で「〜する」。관광（観光）＋합니다（します）。', ref: 'conj-hamnida' }],
+          },
         ],
       },
       {
@@ -567,14 +579,14 @@ export const scenes: Scene[] = [
         related: [{ type: 'syn', ko: '일본인', kana: 'イルボニン', ja: '日本人（かたい言い方）' }],
         examples: [
           { id: 'air-07-ex1', ko: '저는 일본 사람입니다.', kana: 'チョヌン イルボン サラミムニダ', ja: '私は日本人です。', points: [P.jeo, P.neun, P.imnida] },
-          { id: 'air-07-ex2', ko: '한국 사람이 아닙니다.', kana: 'ハングク サラミ アニムニダ', ja: '韓国人ではありません。', points: [P.anida] },
+          { id: 'air-07-ex2', ko: '친구도 일본 사람입니까?', kana: 'チングド イルボン サラミムニッカ？', ja: '友だちも日本人ですか？', points: [P.do, P.imnikka] },
         ],
       },
       {
         id: 'air-08', ko: '회사원', kana: 'フェサウォン', ja: '会社員',
         examples: [
-          { id: 'air-08-ex1', ko: '저는 회사원입니다.', kana: 'チョヌン フェサウォニムニダ', ja: '私は会社員です。', points: [P.jeo, P.neun, P.imnida] },
-          { id: 'air-08-ex2', ko: '저도 회사원입니다.', kana: 'チョド フェサウォニムニダ', ja: '私も会社員です。', points: [P.do, P.imnida] },
+          { id: 'air-08-ex1', ko: '회사원입니까, 학생입니까?', kana: 'フェサウォニムニッカ、ハクセンイムニッカ？', ja: '会社員ですか、学生ですか？', points: [P.imnikka, P.imnikka] },
+          { id: 'air-08-ex2', ko: '제 친구는 회사원입니다.', kana: 'チェ チングヌン フェサウォニムニダ', ja: '私の友だちは会社員です。', points: [P.myJe, P.neun, P.imnida] },
         ],
       },
       {
@@ -587,16 +599,33 @@ export const scenes: Scene[] = [
       {
         id: 'air-10', ko: '호텔', kana: 'ホテル', ja: 'ホテル',
         examples: [
-          { id: 'air-10-ex1', ko: '호텔은 어디입니까?', kana: 'ホテルン オディイムニッカ？', ja: 'ホテルはどこですか？', points: [P.eun, qw('어디', 'どこ'), P.imnikka] },
-          { id: 'air-10-ex2', ko: '호텔은 명동입니다.', kana: 'ホテルン ミョンドンイムニダ', ja: 'ホテルは明洞です。', points: [P.eun, P.imnida] },
+          {
+            id: 'air-10-ex1', ko: '이 호텔은 비쌉니다.', kana: 'イ ホテルン ピッサムニダ', ja: 'このホテルは（値段が）高いです。',
+            points: [
+              { match: '이', title: '이：この', body: '이（この）・그（その）・저（あの）。名詞の前に置く。', ref: 'pronoun-demonstrative' },
+              P.eun,
+              { match: '비쌉니다', title: '비쌉니다：高いです', body: '비싸다（値段が高い）＋ㅂ니다。形容詞も同じように합니다体になる。', ref: 'conj-hamnida' },
+            ],
+          },
+          {
+            id: 'air-10-ex2', ko: '호텔은 좋습니까?', kana: 'ホテルン チョッスムニッカ？', ja: 'ホテルはいいですか？',
+            points: [P.eun, { match: '좋습니까', title: '좋습니까?：いいですか', body: '좋다（良い）＋습니까?。パッチムのある語幹には 습니다／습니까 が付く。', ref: 'conj-hamnida' }],
+          },
         ],
       },
       {
         id: 'air-11', ko: '출구', kana: 'チュルグ', ja: '出口',
         related: [{ type: 'ant', ko: '입구', kana: 'イプク', ja: '入口' }],
         examples: [
-          { id: 'air-11-ex1', ko: '출구는 어디입니까?', kana: 'チュルグヌン オディイムニッカ？', ja: '出口はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
-          { id: 'air-11-ex2', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+          { id: 'air-11-ex1', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+          {
+            id: 'air-11-ex2', ko: '여기는 출구가 아닙니다.', kana: 'ヨギヌン チュルグガ アニムニダ', ja: 'ここは出口ではありません。',
+            points: [
+              { match: '여기', title: '여기：ここ', body: '여기（ここ）・거기（そこ）・저기（あそこ）。', ref: 'pronoun-demonstrative' },
+              P.neun,
+              { match: '가 아닙니다', title: '가 아닙니다：〜ではありません', body: 'パッチムのない名詞には 가 아닙니다。출구＋가 아닙니다。', ref: 'g-anida' },
+            ],
+          },
         ],
       },
     ],
@@ -618,7 +647,7 @@ export const scenes: Scene[] = [
         ],
       },
       { id: 'air-d11', speaker: 'A', key: true, ko: '호텔은 어디입니까?', kana: 'ホテルン オディイムニッカ？', ja: 'ホテルはどこですか？', points: [P.eun, qw('어디', 'どこ'), P.imnikka] },
-      { id: 'air-d12', speaker: 'B', ko: '명동 호텔입니다.', kana: 'ミョンドン ホテリムニダ', ja: '明洞のホテルです。' },
+      { id: 'air-d12', speaker: 'B', ko: '명동 호텔입니다.', kana: 'ミョンドン ホテリムニダ', ja: 'ミョンドンのホテルです。' },
       { id: 'air-d13', speaker: 'A', ko: '네, 감사합니다.', kana: 'ネ、カムサハムニダ', ja: 'はい、ありがとうございます。' },
       {
         id: 'air-d14', speaker: 'B', key: true, ko: '감사합니다. 출구는 어디입니까?', kana: 'カムサハムニダ。チュルグヌン オディイムニッカ？', ja: 'ありがとうございます。出口はどこですか？',

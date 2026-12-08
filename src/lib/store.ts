@@ -42,7 +42,8 @@ function load(): AppData {
     const raw = localStorage.getItem(KEY)
     if (!raw) return initial
     const d = JSON.parse(raw)
-    return { ...initial, ...d, settings: { ...initial.settings, ...d.settings } }
+    // 音声の速さは保存せず、毎回「普通」から始める
+    return { ...initial, ...d, settings: { ...initial.settings, ...d.settings, speed: 'normal' } }
   } catch {
     return initial
   }

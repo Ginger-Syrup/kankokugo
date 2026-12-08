@@ -34,6 +34,8 @@ export default function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' })
   const nav: Nav = (r) => {
     window.scrollTo(0, 0)
+    // 音声の速さは画面ごとに「普通」から始める
+    if (store.data.settings.speed !== 'normal') store.setSettings({ speed: 'normal' })
     setRoute(r)
   }
   /** 今いる画面から文法資料のトピックへ（戻ると元の画面へ） */
