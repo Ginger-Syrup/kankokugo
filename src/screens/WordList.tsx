@@ -1,4 +1,5 @@
 import type { Nav } from '../App'
+import PosBadge from '../components/PosBadge'
 import TapReveal from '../components/TapReveal'
 import { scenes } from '../data/scenes'
 import { RATES, speak } from '../lib/speech'
@@ -30,6 +31,7 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
                 <button className="wl-ko" onClick={open}>
                   {w.ko} <span className="wl-chev">›</span>
                 </button>
+                <PosBadge pos={w.pos} />
                 <TapReveal className="wl-kana" what="読み" label="タップで読み">
                   {w.kana}
                 </TapReveal>

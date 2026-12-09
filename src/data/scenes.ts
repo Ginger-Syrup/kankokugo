@@ -8,6 +8,8 @@ export type GrammarPoint = {
   body: string
   /** 文法資料のトピックid（src/data/grammar.ts） */
   ref?: string
+  /** 動詞・形容詞の活用なら原形（例：묵다）。シートに「原形 → 活用形」を表示する */
+  base?: string
 }
 
 export type Sentence = { id: string; ko: string; kana: string; ja: string; points?: GrammarPoint[] }
@@ -15,8 +17,12 @@ export type Sentence = { id: string; ko: string; kana: string; ja: string; point
 /** 類義語（syn）・対義語（ant） */
 export type RelatedWord = { type: 'syn' | 'ant'; ko: string; kana: string; ja: string }
 
+/** 品詞。動詞・形容詞は ko を原形（〜다）で持つ */
+export type PartOfSpeech = 'noun' | 'verb' | 'adj' | 'expr'
+
 export type VocabWord = {
   id: string
+  pos?: PartOfSpeech
   ko: string
   kana: string
   ja: string
@@ -76,6 +82,8 @@ const L2 = {
   eopseumnida: { match: '없습니다', title: '없습니다：ありません', body: '없다（ない・いない）＋습니다。있습니다 の反対。発音は［업씀니다］。', ref: 'conj-hamnida' },
 } satisfies Record<string, GrammarPoint>
 
+const thisRoom = { match: '이', title: '이：この', body: '이（この）・그（その）・저（あの）。', ref: 'pronoun-demonstrative' } satisfies GrammarPoint
+
 /** 漢数詞の文法ポイント */
 const sino = (word: string, ja: string): GrammarPoint => ({
   match: word,
@@ -83,6 +91,27 @@ const sino = (word: string, ja: string): GrammarPoint => ({
   body: '漢数詞。部屋番号・階・暗証番号などは漢数詞で言う。一覧は「基本単語 › 漢数詞」で。',
   ref: 'g-sino-numbers',
 })
+
+/**
+ * 합니다体（-ㅂ니다/습니다）の活用ポイント。
+ * 例：hamnida('묵다', '묵습니다', '泊まります') → 「原形 묵다 → 語幹 묵 ＋ 습니다」
+ */
+function hamnida(base: string, form: string, ja: string, note = ''): GrammarPoint {
+  const stem = base.slice(0, -1)
+  const q = form.endsWith('까')
+  const hasBatchim = form.includes('습니')
+  const ending = hasBatchim ? (q ? '습니까?' : '습니다') : q ? 'ㅂ니까?' : 'ㅂ니다'
+  const rule = hasBatchim
+    ? '語幹にパッチムがあるので 습니다 を付ける。'
+    : '語幹にパッチムがないので ㅂ を語幹の下にくっつけて ㅂ니다 にする。'
+  return {
+    match: form,
+    base,
+    title: `${form}：${ja}`,
+    body: `原形 ${base} → 語幹 ${stem} ＋ ${ending} → ${form}。${rule}${note}`,
+    ref: 'conj-hamnida',
+  }
+}
 
 /** 疑問詞の文法ポイント */
 const qw = (word: string, ja: string): GrammarPoint => ({
@@ -532,10 +561,11 @@ export const scenes: Scene[] = [
     title: '空港・入国審査',
     description: '入国審査のやりとりと、空港で場所をたずねる',
     words: [
+      // ---- 名詞 ----
       {
-        id: 'air-01', ko: '여권', kana: 'ヨックォン', ja: 'パスポート',
+        id: 'air-01', pos: 'noun', ko: '여권', kana: 'ヨックォン', ja: 'パスポート',
         examples: [
-          { id: 'air-01-ex1', ko: '여권 여기 있습니다.', kana: 'ヨックォン ヨギ イッスムニダ', ja: 'パスポート、こちらです。', points: [P.itseumnida] },
+          { id: 'air-01-ex1', ko: '여권 여기 있습니다.', kana: 'ヨックォン ヨギ イッスムニダ', ja: 'パスポート、こちらです。', points: [hamnida('있다', '있습니다', 'あります')] },
           {
             id: 'air-01-ex2', ko: '이것은 제 여권이 아닙니다.', kana: 'イゴスン チェ ヨックォニ アニムニダ', ja: 'これは私のパスポートではありません。',
             points: [{ match: '이것', title: '이것：これ', body: '이것（これ）・그것（それ）・저것（あれ）。会話では 이거 とも言う。', ref: 'pronoun-demonstrative' }, P.eun, P.myJe, P.anida],
@@ -543,107 +573,98 @@ export const scenes: Scene[] = [
         ],
       },
       {
-        id: 'air-02', ko: '보여 주세요', kana: 'ポヨ ジュセヨ', ja: '見せてください',
-        note: '決まり文句として覚えよう。審査官や係員がよく使う。',
-        examples: [
-          { id: 'air-02-ex1', ko: '여권 보여 주세요.', kana: 'ヨックォン ボヨ ジュセヨ', ja: 'パスポートを見せてください。', points: [P.juseyo] },
-          { id: 'air-02-ex2', ko: '티켓도 보여 주세요.', kana: 'ティケット ボヨ ジュセヨ', ja: 'チケットも見せてください。', points: [P.do, P.juseyo] },
-        ],
-      },
-      {
-        id: 'air-03', ko: '여기 있습니다', kana: 'ヨギ イッスムニダ', ja: 'はい、どうぞ（ここにあります）',
-        note: '物を差し出すときの決まり文句。',
-        grammar: { title: '있습니다：あります・います', body: '여기（ここ）＋있다（ある）＋습니다。「ここにあります」で「どうぞ」の意味になる。' },
-        related: [{ type: 'syn', ko: '여기요', kana: 'ヨギヨ', ja: 'どうぞ・すみません（呼びかけ）' }],
-        examples: [
-          { id: 'air-03-ex1', ko: '네, 여기 있습니다.', kana: 'ネ、ヨギ イッスムニダ', ja: 'はい、どうぞ。', points: [P.itseumnida] },
-          { id: 'air-03-ex2', ko: '서류는 여기 있습니다.', kana: 'ソリュヌン ヨギ イッスムニダ', ja: '書類はこちらです。', points: [P.neun, P.itseumnida] },
-        ],
-      },
-      {
-        id: 'air-04', ko: '입국 심사', kana: 'イプクク シムサ', ja: '入国審査',
+        id: 'air-02', pos: 'noun', ko: '입국 심사', kana: 'イプクク シムサ', ja: '入国審査',
         related: [{ type: 'ant', ko: '출국 심사', kana: 'チュルグク シムサ', ja: '出国審査' }],
         examples: [
-          { id: 'air-04-ex1', ko: '입국 심사는 어디입니까?', kana: 'イプクク シムサヌン オディイムニッカ？', ja: '入国審査はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
-          {
-            id: 'air-04-ex2', ko: '입국 심사는 오래 걸립니까?', kana: 'イプクク シムサヌン オレ コルリムニッカ？', ja: '入国審査は時間がかかりますか？',
-            points: [P.neun, { match: '걸립니까', title: '걸립니까?：かかりますか', body: '걸리다（時間がかかる）＋ㅂ니까?。パッチムのない語幹には ㅂ니다／ㅂ니까 が付く。오래 は「長く」。', ref: 'conj-hamnida' }],
-          },
+          { id: 'air-02-ex1', ko: '입국 심사는 어디입니까?', kana: 'イプクク シムサヌン オディイムニッカ？', ja: '入国審査はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.imnikka] },
+          { id: 'air-02-ex2', ko: '입국 심사는 오래 걸립니까?', kana: 'イプクク シムサヌン オレ コルリムニッカ？', ja: '入国審査は時間がかかりますか？', points: [P.neun, hamnida('걸리다', '걸립니까', 'かかりますか', '오래 は「長く」。')] },
         ],
       },
       {
-        id: 'air-05', ko: '목적', kana: 'モクチョク', ja: '目的',
+        id: 'air-03', pos: 'noun', ko: '목적', kana: 'モクチョク', ja: '目的',
         examples: [
-          { id: 'air-05-ex1', ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？', points: [P.eun, qw('무엇', '何'), P.imnikka] },
-          { id: 'air-05-ex2', ko: '목적은 관광이 아닙니다. 출장입니다.', kana: 'モクチョグン クァングァンイ アニムニダ。チュルチャンイムニダ', ja: '目的は観光ではありません。出張です。', points: [P.eun, P.anida, P.imnida] },
+          { id: 'air-03-ex1', ko: '방문 목적은 무엇입니까?', kana: 'パンムン モクチョグン ムオシムニッカ？', ja: '訪問の目的は何ですか？', points: [P.eun, qw('무엇', '何'), P.imnikka] },
+          { id: 'air-03-ex2', ko: '목적은 관광이 아닙니다. 출장입니다.', kana: 'モクチョグン クァングァンイ アニムニダ。チュルチャンイムニダ', ja: '目的は観光ではありません。出張です。', points: [P.eun, P.anida, P.imnida] },
         ],
       },
       {
-        id: 'air-06', ko: '관광', kana: 'クァングァン', ja: '観光',
-        related: [{ type: 'syn', ko: '여행', kana: 'ヨヘン', ja: '旅行' }],
+        id: 'air-04', pos: 'noun', ko: '짐', kana: 'チム', ja: '荷物',
         examples: [
-          {
-            id: 'air-06-ex1', ko: '서울 관광은 처음입니다.', kana: 'ソウル クァングァンウン チョウミムニダ', ja: 'ソウル観光は初めてです。',
-            points: [P.eun, { match: '처음', title: '처음：初めて', body: '처음 뵙겠습니다（はじめまして）の 처음。처음입니다 で「初めてです」。' }, P.imnida],
-          },
-          {
-            id: 'air-06-ex2', ko: '오늘은 관광합니다.', kana: 'オヌルン クァングァンハムニダ', ja: '今日は観光します。',
-            points: [P.eun, { match: '합니다', title: '관광합니다：観光します', body: '名詞＋하다 で「〜する」。관광（観光）＋합니다（します）。', ref: 'conj-hamnida' }],
-          },
+          { id: 'air-04-ex1', ko: '짐은 어디 있습니까?', kana: 'チムン オディ イッスムニッカ？', ja: '荷物はどこにありますか？', points: [P.eun, qw('어디', 'どこ'), hamnida('있다', '있습니까', 'ありますか')] },
+          { id: 'air-04-ex2', ko: '제 짐은 이것입니다.', kana: 'チェ チムン イゴシムニダ', ja: '私の荷物はこれです。', points: [P.myJe, P.eun, P.imnida] },
         ],
       },
       {
-        id: 'air-07', ko: '일본 사람', kana: 'イルボン サラム', ja: '日本人',
-        related: [{ type: 'syn', ko: '일본인', kana: 'イルボニン', ja: '日本人（かたい言い方）' }],
-        examples: [
-          { id: 'air-07-ex1', ko: '저는 일본 사람입니다.', kana: 'チョヌン イルボン サラミムニダ', ja: '私は日本人です。', points: [P.jeo, P.neun, P.imnida] },
-          { id: 'air-07-ex2', ko: '친구도 일본 사람입니까?', kana: 'チングド イルボン サラミムニッカ？', ja: '友だちも日本人ですか？', points: [P.do, P.imnikka] },
-        ],
-      },
-      {
-        id: 'air-08', ko: '회사원', kana: 'フェサウォン', ja: '会社員',
-        examples: [
-          { id: 'air-08-ex1', ko: '회사원입니까, 학생입니까?', kana: 'フェサウォニムニッカ、ハクセンイムニッカ？', ja: '会社員ですか、学生ですか？', points: [P.imnikka, P.imnikka] },
-          { id: 'air-08-ex2', ko: '제 친구는 회사원입니다.', kana: 'チェ チングヌン フェサウォニムニダ', ja: '私の友だちは会社員です。', points: [P.myJe, P.neun, P.imnida] },
-        ],
-      },
-      {
-        id: 'air-09', ko: '며칠', kana: 'ミョチル', ja: '何日・何日間',
-        examples: [
-          { id: 'air-09-ex1', ko: '며칠 있습니까?', kana: 'ミョチル イッスムニッカ？', ja: '何日滞在しますか？', points: [qw('며칠', '何日'), P.seumnikka] },
-          { id: 'air-09-ex2', ko: '오늘은 며칠입니까?', kana: 'オヌルン ミョチリムニッカ？', ja: '今日は何日ですか？', points: [P.eun, qw('며칠', '何日'), P.imnikka] },
-        ],
-      },
-      {
-        id: 'air-10', ko: '호텔', kana: 'ホテル', ja: 'ホテル',
-        examples: [
-          {
-            id: 'air-10-ex1', ko: '이 호텔은 비쌉니다.', kana: 'イ ホテルン ピッサムニダ', ja: 'このホテルは（値段が）高いです。',
-            points: [
-              { match: '이', title: '이：この', body: '이（この）・그（その）・저（あの）。名詞の前に置く。', ref: 'pronoun-demonstrative' },
-              P.eun,
-              { match: '비쌉니다', title: '비쌉니다：高いです', body: '비싸다（値段が高い）＋ㅂ니다。形容詞も同じように합니다体になる。', ref: 'conj-hamnida' },
-            ],
-          },
-          {
-            id: 'air-10-ex2', ko: '호텔은 좋습니까?', kana: 'ホテルン チョッスムニッカ？', ja: 'ホテルはいいですか？',
-            points: [P.eun, { match: '좋습니까', title: '좋습니까?：いいですか', body: '좋다（良い）＋습니까?。パッチムのある語幹には 습니다／습니까 が付く。', ref: 'conj-hamnida' }],
-          },
-        ],
-      },
-      {
-        id: 'air-11', ko: '출구', kana: 'チュルグ', ja: '出口',
+        id: 'air-05', pos: 'noun', ko: '출구', kana: 'チュルグ', ja: '出口',
         related: [{ type: 'ant', ko: '입구', kana: 'イプク', ja: '入口' }],
         examples: [
-          { id: 'air-11-ex1', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
+          { id: 'air-05-ex1', ko: '출구는 저기입니다.', kana: 'チュルグヌン チョギイムニダ', ja: '出口はあちらです。', points: [P.neun, P.jeogi, P.imnida] },
           {
-            id: 'air-11-ex2', ko: '여기는 출구가 아닙니다.', kana: 'ヨギヌン チュルグガ アニムニダ', ja: 'ここは出口ではありません。',
+            id: 'air-05-ex2', ko: '여기는 출구가 아닙니다.', kana: 'ヨギヌン チュルグガ アニムニダ', ja: 'ここは出口ではありません。',
             points: [
               { match: '여기', title: '여기：ここ', body: '여기（ここ）・거기（そこ）・저기（あそこ）。', ref: 'pronoun-demonstrative' },
               P.neun,
               { match: '가 아닙니다', title: '가 아닙니다：〜ではありません', body: 'パッチムのない名詞には 가 아닙니다。출구＋가 아닙니다。', ref: 'g-anida' },
             ],
           },
+        ],
+      },
+      // ---- 動詞 ----
+      {
+        id: 'air-06', pos: 'verb', ko: '있다', kana: 'イッタ', ja: 'いる・ある',
+        note: '「滞在する」の意味でも使う。며칠 있습니까?（何日いますか）',
+        related: [{ type: 'ant', ko: '없다', kana: 'オプタ', ja: 'いない・ない' }],
+        examples: [
+          { id: 'air-06-ex1', ko: '며칠 있습니까?', kana: 'ミョチル イッスムニッカ？', ja: '何日滞在しますか？', points: [qw('며칠', '何日'), hamnida('있다', '있습니까', 'いますか', 'ここでは「滞在しますか」の意味。')] },
+          { id: 'air-06-ex2', ko: '화장실은 저기 있습니다.', kana: 'ファジャンシルン チョギ イッスムニダ', ja: 'トイレはあそこにあります。', points: [P.eun, P.jeogi, hamnida('있다', '있습니다', 'あります')] },
+        ],
+      },
+      {
+        id: 'air-07', pos: 'verb', ko: '오다', kana: 'オダ', ja: '来る',
+        related: [{ type: 'ant', ko: '가다', kana: 'カダ', ja: '行く' }],
+        examples: [
+          { id: 'air-07-ex1', ko: '저는 매년 옵니다.', kana: 'チョヌン メニョン オムニダ', ja: '私は毎年来ます。', points: [P.jeo, P.neun, hamnida('오다', '옵니다', '来ます', '매년 は「毎年」。')] },
+          { id: 'air-07-ex2', ko: '버스는 언제 옵니까?', kana: 'ポスヌン オンジェ オムニッカ？', ja: 'バスはいつ来ますか？', points: [P.neun, qw('언제', 'いつ'), hamnida('오다', '옵니까', '来ますか')] },
+        ],
+      },
+      {
+        id: 'air-08', pos: 'verb', ko: '기다리다', kana: 'キダリダ', ja: '待つ',
+        examples: [
+          { id: 'air-08-ex1', ko: '저는 친구 기다립니다.', kana: 'チョヌン チング キダリムニダ', ja: '私は友だちを待っています。', points: [P.jeo, P.neun, hamnida('기다리다', '기다립니다', '待ちます', '「〜を」は会話では省略されることが多い。現在形で「待っています」の意味にもなる。')] },
+          { id: 'air-08-ex2', ko: '누구 기다립니까?', kana: 'ヌグ キダリムニッカ？', ja: '誰を待っていますか？', points: [qw('누구', '誰'), hamnida('기다리다', '기다립니까', '待ちますか')] },
+        ],
+      },
+      {
+        id: 'air-09', pos: 'verb', ko: '찾다', kana: 'チャッタ', ja: '探す・（荷物を）受け取る',
+        examples: [
+          { id: 'air-09-ex1', ko: '지금 짐 찾습니다.', kana: 'チグム チム チャッスムニダ', ja: '今、荷物を受け取っています。', points: [hamnida('찾다', '찾습니다', '受け取ります', '発音は［찯씀니다］。空港の手荷物受取所は 짐 찾는 곳。')] },
+          { id: 'air-09-ex2', ko: '무엇 찾습니까?', kana: 'ムオッ チャッスムニッカ？', ja: '何を探していますか？', points: [qw('무엇', '何'), hamnida('찾다', '찾습니까', '探しますか')] },
+        ],
+      },
+      // ---- 形容詞 ----
+      {
+        id: 'air-10', pos: 'adj', ko: '많다', kana: 'マンタ', ja: '多い',
+        related: [{ type: 'ant', ko: '적다', kana: 'チョクタ', ja: '少ない' }],
+        examples: [
+          { id: 'air-10-ex1', ko: '짐은 많습니까?', kana: 'チムン マンスムニッカ？', ja: '荷物は多いですか？', points: [P.eun, hamnida('많다', '많습니까', '多いですか', '発音は［만씀니까］。')] },
+          { id: 'air-10-ex2', ko: '외국 사람도 많습니다.', kana: 'ウェグク サラムド マンスムニダ', ja: '外国人も多いです。', points: [P.do, hamnida('많다', '많습니다', '多いです')] },
+        ],
+      },
+      {
+        id: 'air-11', pos: 'adj', ko: '복잡하다', kana: 'ポクチャパダ', ja: '混んでいる・複雑だ',
+        related: [{ type: 'ant', ko: '한가하다', kana: 'ハンガハダ', ja: 'すいている・ひまだ' }],
+        examples: [
+          { id: 'air-11-ex1', ko: '공항은 복잡합니다.', kana: 'コンハンウン ポクチャパムニダ', ja: '空港は混んでいます。', points: [P.eun, hamnida('복잡하다', '복잡합니다', '混んでいます', '〜하다 は 합니다 になる。')] },
+          { id: 'air-11-ex2', ko: '입국 심사도 복잡합니까?', kana: 'イプクク シムサド ポクチャパムニッカ？', ja: '入国審査も混んでいますか？', points: [P.do, hamnida('복잡하다', '복잡합니까', '混んでいますか')] },
+        ],
+      },
+      {
+        id: 'air-12', pos: 'adj', ko: '무겁다', kana: 'ムゴプタ', ja: '重い',
+        grammar: { title: '해요体では形が変わる（ㅂ変則）', body: '합니다体は 무겁습니다 と規則どおり。해요体では 무거워요 と ㅂ が 우 に変わる（レッスン4で習う）。' },
+        related: [{ type: 'ant', ko: '가볍다', kana: 'カビョプタ', ja: '軽い' }],
+        examples: [
+          { id: 'air-12-ex1', ko: '이 가방은 무겁습니다.', kana: 'イ カバンウン ムゴプスムニダ', ja: 'このかばんは重いです。', points: [{ match: '이', title: '이：この', body: '이（この）・그（その）・저（あの）。', ref: 'pronoun-demonstrative' }, P.eun, hamnida('무겁다', '무겁습니다', '重いです')] },
+          { id: 'air-12-ex2', ko: '그 짐도 무겁습니까?', kana: 'ク チムド ムゴプスムニッカ？', ja: 'その荷物も重いですか？', points: [{ match: '그', title: '그：その', body: '이（この）・그（その）・저（あの）。', ref: 'pronoun-demonstrative' }, P.do, hamnida('무겁다', '무겁습니까', '重いですか')] },
         ],
       },
     ],
@@ -682,127 +703,131 @@ export const scenes: Scene[] = [
     title: 'ホテルのチェックイン',
     description: 'フロントでのチェックインと、ホテルの設備をたずねる',
     words: [
+      // ---- 名詞 ----
       {
-        id: 'htl-01', ko: '예약', kana: 'イェヤク', ja: '予約',
+        id: 'htl-01', pos: 'noun', ko: '예약', kana: 'イェヤク', ja: '予約',
         examples: [
-          { id: 'htl-01-ex1', ko: '예약이 있습니다.', kana: 'イェヤギ イッスムニダ', ja: '予約しています（予約があります）。', points: [L2.i, P.itseumnida] },
+          { id: 'htl-01-ex1', ko: '예약이 있습니다.', kana: 'イェヤギ イッスムニダ', ja: '予約しています（予約があります）。', points: [L2.i, hamnida('있다', '있습니다', 'あります')] },
           { id: 'htl-01-ex2', ko: '예약 번호는 몇 번이에요?', kana: 'イェヤク ポノヌン ミョッポニエヨ？', ja: '予約番号は何番ですか？', points: [P.neun, qw('몇', '何〜'), L2.ieyo] },
         ],
       },
       {
-        id: 'htl-02', ko: '이름', kana: 'イルム', ja: '名前',
-        related: [{ type: 'syn', ko: '성함', kana: 'ソンハム', ja: 'お名前（丁寧な言い方）' }],
-        examples: [
-          { id: 'htl-02-ex1', ko: '이것은 제 친구의 이름이에요.', kana: 'イゴスン チェ チングエ イルミエヨ', ja: 'これは私の友だちの名前です。', points: [P.eun, P.myJe, L2.ui, L2.ieyo] },
-          { id: 'htl-02-ex2', ko: '제 이름은 다나카예요.', kana: 'チェ イルムン タナカエヨ', ja: '私の名前は田中です。', points: [P.myJe, P.eun, P.yeyo] },
-        ],
-      },
-      {
-        id: 'htl-03', ko: '방', kana: 'パン', ja: '部屋',
+        id: 'htl-02', pos: 'noun', ko: '방', kana: 'パン', ja: '部屋',
         related: [{ type: 'syn', ko: '객실', kana: 'ケクシル', ja: '客室' }],
         examples: [
-          { id: 'htl-03-ex1', ko: '칠백일 호는 제 방이에요.', kana: 'チルベギロヌン チェ パンイエヨ', ja: '701号室は私の部屋です。', points: [sino('칠백일', '701'), P.neun, P.myJe, L2.ieyo] },
-          {
-            id: 'htl-03-ex2', ko: '방이 넓습니다.', kana: 'パンイ ノルスムニダ', ja: '部屋が広いです。',
-            points: [L2.i, { match: '넓습니다', title: '넓습니다：広いです', body: '넓다（広い）＋습니다。発音は［널씀니다］。', ref: 'conj-hamnida' }],
-          },
+          { id: 'htl-02-ex1', ko: '칠백일 호는 제 방이에요.', kana: 'チルベギロヌン チェ パンイエヨ', ja: '701号室は私の部屋です。', points: [sino('칠백일', '701'), P.neun, P.myJe, L2.ieyo] },
+          { id: 'htl-02-ex2', ko: '방에 창문이 없습니다.', kana: 'パンエ チャンムニ オプスムニダ', ja: '部屋に窓がありません。', points: [L2.e, L2.i, hamnida('없다', '없습니다', 'ありません', '発音は［업씀니다］。')] },
         ],
       },
       {
-        id: 'htl-04', ko: '층', kana: 'チュン', ja: '〜階',
+        id: 'htl-03', pos: 'noun', ko: '층', kana: 'チュン', ja: '〜階',
         note: '漢数詞と一緒に使う。이 층（2階）、칠 층（7階）。',
         examples: [
-          { id: 'htl-04-ex1', ko: '식당은 이 층에 있습니다.', kana: 'シクタンウン イチュンエ イッスムニダ', ja: '食堂は2階にあります。', points: [P.eun, sino('이 층', '2階'), L2.e, P.itseumnida] },
-          { id: 'htl-04-ex2', ko: '수영장은 몇 층이에요?', kana: 'スヨンジャンウン ミョッチュンイエヨ？', ja: 'プールは何階ですか？', points: [P.eun, qw('몇', '何〜'), L2.ieyo] },
+          { id: 'htl-03-ex1', ko: '식당은 이 층에 있습니다.', kana: 'シクタンウン イチュンエ イッスムニダ', ja: '食堂は2階にあります。', points: [P.eun, sino('이 층', '2階'), L2.e, hamnida('있다', '있습니다', 'あります')] },
+          { id: 'htl-03-ex2', ko: '수영장은 몇 층이에요?', kana: 'スヨンジャンウン ミョッチュンイエヨ？', ja: 'プールは何階ですか？', points: [P.eun, qw('몇', '何〜'), L2.ieyo] },
         ],
       },
       {
-        id: 'htl-05', ko: '카드 키', kana: 'カドゥ キ', ja: 'カードキー',
-        related: [{ type: 'syn', ko: '열쇠', kana: 'ヨルセ', ja: '鍵' }],
+        id: 'htl-04', pos: 'noun', ko: '열쇠', kana: 'ヨルセ', ja: '鍵',
+        related: [{ type: 'syn', ko: '키', kana: 'キ', ja: 'キー' }],
         examples: [
-          { id: 'htl-05-ex1', ko: '카드 키가 없습니다.', kana: 'カドゥ キガ オプスムニダ', ja: 'カードキーがありません。', points: [L2.ga, L2.eopseumnida] },
-          { id: 'htl-05-ex2', ko: '여기 방 카드 키예요.', kana: 'ヨギ パン カドゥ キエヨ', ja: 'こちら、お部屋のカードキーです。', points: [P.yeyo] },
+          { id: 'htl-04-ex1', ko: '방 열쇠는 어디예요?', kana: 'パン ヨルセヌン オディエヨ？', ja: '部屋の鍵はどこですか？', points: [P.neun, qw('어디', 'どこ'), P.yeyo] },
+          { id: 'htl-04-ex2', ko: '이것은 제 방의 열쇠예요.', kana: 'イゴスン チェ パンエ ヨルセエヨ', ja: 'これは私の部屋の鍵です。', points: [P.eun, P.myJe, L2.ui, P.yeyo] },
         ],
       },
       {
-        id: 'htl-06', ko: '아침 식사', kana: 'アチム シクサ', ja: '朝食',
-        related: [{ type: 'syn', ko: '조식', kana: 'チョシク', ja: '朝食（ホテルでよく使う言い方）' }],
+        id: 'htl-05', pos: 'noun', ko: '비밀번호', kana: 'ピミルボノ', ja: 'パスワード・暗証番号',
         examples: [
-          { id: 'htl-06-ex1', ko: '아침 식사가 있습니까?', kana: 'アチム シクサガ イッスムニッカ？', ja: '朝食は付いていますか？', points: [L2.ga, P.seumnikka] },
-          { id: 'htl-06-ex2', ko: '아침 식사는 무료예요.', kana: 'アチム シクサヌン ムリョエヨ', ja: '朝食は無料です。', points: [P.neun, P.yeyo] },
+          { id: 'htl-05-ex1', ko: '비밀번호가 뭐예요?', kana: 'ピミルボノガ ムォエヨ？', ja: 'パスワードは何ですか？', points: [L2.ga, qw('뭐', '何'), P.yeyo] },
+          { id: 'htl-05-ex2', ko: '비밀번호는 일이삼사예요.', kana: 'ピミルボノヌン イリサムサエヨ', ja: 'パスワードは1234です。', points: [P.neun, sino('일이삼사', '1234'), P.yeyo] },
         ],
       },
+      // ---- 動詞 ----
       {
-        id: 'htl-07', ko: '엘리베이터', kana: 'エルリベイト', ja: 'エレベーター',
+        id: 'htl-06', pos: 'verb', ko: '묵다', kana: 'ムクタ', ja: '泊まる',
+        related: [{ type: 'syn', ko: '머무르다', kana: 'モムルダ', ja: '滞在する' }],
         examples: [
-          { id: 'htl-07-ex1', ko: '엘리베이터는 어디예요?', kana: 'エルリベイトヌン オディエヨ？', ja: 'エレベーターはどこですか？', points: [P.neun, qw('어디', 'どこ'), P.yeyo] },
-          {
-            id: 'htl-07-ex2', ko: '엘리베이터 앞에 짐이 있습니다.', kana: 'エルリベイト アペ チミ イッスムニダ', ja: 'エレベーターの前に荷物があります。',
-            points: [{ match: '앞', title: '앞：前', body: '位置を表す語。앞에 で「前に」。' }, L2.e, L2.i, P.itseumnida],
-          },
+          { id: 'htl-06-ex1', ko: '이 호텔에 삼 일 묵습니다.', kana: 'イ ホテレ サミル ムクスムニダ', ja: 'このホテルに3日泊まります。', points: [thisRoom, L2.e, sino('삼 일', '3日'), hamnida('묵다', '묵습니다', '泊まります', '発音は［묵씀니다］。')] },
+          { id: 'htl-06-ex2', ko: '며칠 묵습니까?', kana: 'ミョチル ムクスムニッカ？', ja: '何日泊まりますか？', points: [qw('며칠', '何日'), hamnida('묵다', '묵습니까', '泊まりますか')] },
         ],
       },
       {
-        id: 'htl-08', ko: '와이파이', kana: 'ワイパイ', ja: 'Wi-Fi',
+        id: 'htl-07', pos: 'verb', ko: '맡기다', kana: 'マッキダ', ja: '預ける',
+        related: [{ type: 'ant', ko: '찾다', kana: 'チャッタ', ja: '（預けた物を）受け取る' }],
         examples: [
-          { id: 'htl-08-ex1', ko: '방에 와이파이가 있습니까?', kana: 'パンエ ワイパイガ イッスムニッカ？', ja: '部屋にWi-Fiはありますか？', points: [L2.e, L2.ga, P.seumnikka] },
-          {
-            id: 'htl-08-ex2', ko: '호텔의 와이파이는 빠릅니다.', kana: 'ホテレ ワイパイヌン パルムニダ', ja: 'ホテルのWi-Fiは速いです。',
-            points: [L2.ui, P.neun, { match: '빠릅니다', title: '빠릅니다：速いです', body: '빠르다（速い）＋ㅂ니다。パッチムのない語幹には ㅂ니다。', ref: 'conj-hamnida' }],
-          },
+          { id: 'htl-07-ex1', ko: '짐은 여기에 맡깁니까?', kana: 'チムン ヨギエ マッキムニッカ？', ja: '荷物はここに預けますか？', points: [P.eun, L2.e, hamnida('맡기다', '맡깁니까', '預けますか', '発音は［맏낌니까］。')] },
+          { id: 'htl-07-ex2', ko: '귀중품도 맡깁니다.', kana: 'クィジュンプムド マッキムニダ', ja: '貴重品も預けます。', points: [P.do, hamnida('맡기다', '맡깁니다', '預けます')] },
         ],
       },
       {
-        id: 'htl-09', ko: '비밀번호', kana: 'ピミルボノ', ja: 'パスワード・暗証番号',
-        related: [{ type: 'syn', ko: '패스워드', kana: 'ペスウォドゥ', ja: 'パスワード' }],
+        id: 'htl-08', pos: 'verb', ko: '쉬다', kana: 'シュィダ', ja: '休む',
         examples: [
-          { id: 'htl-09-ex1', ko: '비밀번호가 뭐예요?', kana: 'ピミルボノガ ムォエヨ？', ja: 'パスワードは何ですか？', points: [L2.ga, qw('뭐', '何'), P.yeyo] },
-          { id: 'htl-09-ex2', ko: '비밀번호는 일이삼사예요.', kana: 'ピミルボノヌン イリサムサエヨ', ja: 'パスワードは1234です。', points: [P.neun, sino('일이삼사', '1234'), P.yeyo] },
+          { id: 'htl-08-ex1', ko: '오늘은 쉽니다.', kana: 'オヌルン シュィムニダ', ja: '今日は休みます。', points: [P.eun, hamnida('쉬다', '쉽니다', '休みます')] },
+          { id: 'htl-08-ex2', ko: '내일도 쉽니까?', kana: 'ネイルド シュィムニッカ？', ja: '明日も休みますか？', points: [P.do, hamnida('쉬다', '쉽니까', '休みますか')] },
         ],
       },
       {
-        id: 'htl-10', ko: '체크아웃', kana: 'チェクアウッ', ja: 'チェックアウト',
-        related: [{ type: 'ant', ko: '체크인', kana: 'チェクイン', ja: 'チェックイン' }],
-        examples: [
-          { id: 'htl-10-ex1', ko: '체크아웃은 언제예요?', kana: 'チェクアウスン オンジェエヨ？', ja: 'チェックアウトはいつですか？', points: [P.eun, qw('언제', 'いつ'), P.yeyo] },
-          {
-            id: 'htl-10-ex2', ko: '내일 체크아웃합니다.', kana: 'ネイル チェクアウタムニダ', ja: '明日チェックアウトします。',
-            points: [{ match: '합니다', title: '체크아웃합니다：チェックアウトします', body: '名詞＋하다 で「〜する」。체크아웃＋합니다。', ref: 'conj-hamnida' }],
-          },
-        ],
-      },
-      {
-        id: 'htl-11', ko: '짐', kana: 'チム', ja: '荷物',
+        id: 'htl-09', pos: 'verb', ko: '나가다', kana: 'ナガダ', ja: '出る・出かける',
+        related: [{ type: 'ant', ko: '들어가다', kana: 'トゥロガダ', ja: '入る' }],
         examples: [
           {
-            id: 'htl-11-ex1', ko: '짐이 많습니다.', kana: 'チミ マンスムニダ', ja: '荷物が多いです。',
-            points: [L2.i, { match: '많습니다', title: '많습니다：多いです', body: '많다（多い）＋습니다。発音は［만씀니다］。', ref: 'conj-hamnida' }],
+            id: 'htl-09-ex1', ko: '내일 아침에 나갑니다.', kana: 'ネイル アチメ ナガムニダ', ja: '明日の朝に出発します。',
+            points: [{ ...L2.e, title: '에：〜に（時間）', body: '時間に付けて「〜に」。아침（朝）＋에。' }, hamnida('나가다', '나갑니다', '出ます')],
           },
-          { id: 'htl-11-ex2', ko: '제 짐은 어디에 있습니까?', kana: 'チェ チムン オディエ イッスムニッカ？', ja: '私の荷物はどこにありますか？', points: [P.myJe, P.eun, qw('어디', 'どこ'), L2.e, P.seumnikka] },
+          { id: 'htl-09-ex2', ko: '지금 나갑니까?', kana: 'チグム ナガムニッカ？', ja: '今、出かけますか？', points: [hamnida('나가다', '나갑니까', '出かけますか')] },
+        ],
+      },
+      // ---- 形容詞 ----
+      {
+        id: 'htl-10', pos: 'adj', ko: '넓다', kana: 'ノルタ', ja: '広い',
+        related: [{ type: 'ant', ko: '좁다', kana: 'チョプタ', ja: '狭い' }],
+        examples: [
+          { id: 'htl-10-ex1', ko: '방이 넓습니다.', kana: 'パンイ ノルスムニダ', ja: '部屋が広いです。', points: [L2.i, hamnida('넓다', '넓습니다', '広いです', '発音は［널씀니다］。')] },
+          { id: 'htl-10-ex2', ko: '화장실도 넓습니까?', kana: 'ファジャンシルド ノルスムニッカ？', ja: 'トイレも広いですか？', points: [P.do, hamnida('넓다', '넓습니까', '広いですか')] },
+        ],
+      },
+      {
+        id: 'htl-11', pos: 'adj', ko: '조용하다', kana: 'チョヨンハダ', ja: '静かだ',
+        related: [{ type: 'ant', ko: '시끄럽다', kana: 'シックロプタ', ja: 'うるさい' }],
+        examples: [
+          { id: 'htl-11-ex1', ko: '이 방은 조용합니다.', kana: 'イ パンウン チョヨンハムニダ', ja: 'この部屋は静かです。', points: [thisRoom, P.eun, hamnida('조용하다', '조용합니다', '静かです', '〜하다 は 합니다 になる。')] },
+          { id: 'htl-11-ex2', ko: '밤에도 조용합니까?', kana: 'パメド チョヨンハムニッカ？', ja: '夜も静かですか？', points: [{ ...L2.e, title: '에：〜に（時間）', body: '밤（夜）＋에＋도 で「夜も」。' }, P.do, hamnida('조용하다', '조용합니까', '静かですか')] },
+        ],
+      },
+      {
+        id: 'htl-12', pos: 'adj', ko: '깨끗하다', kana: 'ッケックタダ', ja: 'きれいだ・清潔だ',
+        related: [{ type: 'ant', ko: '더럽다', kana: 'トロプタ', ja: '汚い' }],
+        examples: [
+          { id: 'htl-12-ex1', ko: '호텔이 깨끗합니다.', kana: 'ホテリ ッケックタムニダ', ja: 'ホテルがきれいです。', points: [L2.i, hamnida('깨끗하다', '깨끗합니다', 'きれいです', '発音は［깨끄탐니다］。')] },
+          { id: 'htl-12-ex2', ko: '수건은 깨끗합니까?', kana: 'スゴヌン ッケックタムニッカ？', ja: 'タオルはきれいですか？', points: [P.eun, hamnida('깨끗하다', '깨끗합니까', 'きれいですか')] },
         ],
       },
     ],
     dialogue: [
       { id: 'htl-d01', speaker: 'A', ko: '안녕하십니까. 체크인입니까?', kana: 'アンニョンハシムニッカ。チェクイニムニッカ？', ja: 'いらっしゃいませ。チェックインですか？' },
-      { id: 'htl-d02', speaker: 'B', key: true, ko: '네, 예약이 있습니다.', kana: 'ネ、イェヤギ イッスムニダ', ja: 'はい、予約しています。', points: [L2.i, P.itseumnida] },
+      { id: 'htl-d02', speaker: 'B', key: true, ko: '네, 예약이 있습니다.', kana: 'ネ、イェヤギ イッスムニダ', ja: 'はい、予約しています。', points: [L2.i, hamnida('있다', '있습니다', 'あります')] },
       {
         id: 'htl-d03', speaker: 'A', key: true, ko: '이름이 뭐예요?', kana: 'イルミ ムォエヨ？', ja: 'お名前は何ですか？',
         points: [{ ...L2.i, match: '이 ', body: '疑問詞（뭐・어디 など）を使う文では、「〜は」でも 이/가 を使うことが多い。이름＋이。' }, qw('뭐', '何'), P.yeyo],
       },
-      { id: 'htl-d04', speaker: 'B', key: true, ko: '다나카예요. 여권 여기 있습니다.', kana: 'タナカエヨ。ヨックォン ヨギ イッスムニダ', ja: '田中です。パスポート、こちらです。', points: [P.yeyo, P.itseumnida] },
+      { id: 'htl-d04', speaker: 'B', key: true, ko: '다나카예요. 여권 여기 있습니다.', kana: 'タナカエヨ。ヨックォン ヨギ イッスムニダ', ja: '田中です。パスポート、こちらです。', points: [P.yeyo, hamnida('있다', '있습니다', 'あります')] },
+      { id: 'htl-d05', speaker: 'A', key: true, ko: '며칠 묵습니까?', kana: 'ミョチル ムクスムニッカ？', ja: '何泊されますか？', points: [qw('며칠', '何日'), hamnida('묵다', '묵습니까', '泊まりますか')] },
+      { id: 'htl-d06', speaker: 'B', key: true, ko: '삼 일 묵습니다.', kana: 'サミル ムクスムニダ', ja: '3日泊まります。', points: [sino('삼 일', '3日'), hamnida('묵다', '묵습니다', '泊まります')] },
       {
-        id: 'htl-d05', speaker: 'A', key: true, ko: '다나카 씨, 방은 칠백일 호예요.', kana: 'タナカ ッシ、パンウン チルベギロエヨ', ja: '田中さん、お部屋は701号室です。',
-        points: [{ match: '씨', title: '씨：〜さん', body: '名前に付けて「〜さん」。', ref: 'pronoun-personal' }, P.eun, sino('칠백일', '701'), P.yeyo],
+        id: 'htl-d07', speaker: 'A', key: true, ko: '방은 칠백일 호예요. 칠 층에 있습니다.', kana: 'パンウン チルベギロエヨ。チルチュンエ イッスムニダ', ja: 'お部屋は701号室です。7階にあります。',
+        points: [P.eun, sino('칠백일', '701'), P.yeyo, sino('칠 층', '7階'), L2.e, hamnida('있다', '있습니다', 'あります')],
       },
-      { id: 'htl-d06', speaker: 'B', key: true, ko: '몇 층이에요?', kana: 'ミョッチュンイエヨ？', ja: '何階ですか？', points: [qw('몇', '何〜'), L2.ieyo] },
-      { id: 'htl-d07', speaker: 'A', key: true, ko: '칠 층에 있습니다. 여기 카드 키예요.', kana: 'チルチュンエ イッスムニダ。ヨギ カドゥ キエヨ', ja: '7階です。こちらがカードキーです。', points: [sino('칠 층', '7階'), L2.e, P.itseumnida, P.yeyo] },
-      { id: 'htl-d08', speaker: 'B', key: true, ko: '아침 식사가 있습니까?', kana: 'アチム シクサガ イッスムニッカ？', ja: '朝食は付いていますか？', points: [L2.ga, P.seumnikka] },
-      { id: 'htl-d09', speaker: 'A', key: true, ko: '네, 아침 식사는 이 층 식당에 있습니다.', kana: 'ネ、アチム シクサヌン イチュン シクタンエ イッスムニダ', ja: 'はい、朝食は2階のレストランです。', points: [P.neun, sino('이 층', '2階'), L2.e, P.itseumnida] },
-      { id: 'htl-d10', speaker: 'B', key: true, ko: '와이파이 비밀번호가 뭐예요?', kana: 'ワイパイ ピミルボノガ ムォエヨ？', ja: 'Wi-Fiのパスワードは何ですか？', points: [L2.ga, qw('뭐', '何'), P.yeyo] },
-      { id: 'htl-d11', speaker: 'A', ko: '비밀번호는 방 번호예요.', kana: 'ピミルボノヌン パンポノエヨ', ja: 'パスワードは部屋番号です。' },
-      { id: 'htl-d12', speaker: 'B', key: true, ko: '엘리베이터는 어디예요?', kana: 'エルリベイトヌン オディエヨ？', ja: 'エレベーターはどこですか？', points: [P.neun, qw('어디', 'どこ'), P.yeyo] },
-      { id: 'htl-d13', speaker: 'A', ko: '엘리베이터는 저기예요.', kana: 'エルリベイトヌン チョギエヨ', ja: 'エレベーターはあちらです。' },
-      { id: 'htl-d14', speaker: 'B', ko: '네, 감사합니다.', kana: 'ネ、カムサハムニダ', ja: 'はい、ありがとうございます。' },
+      { id: 'htl-d08', speaker: 'A', ko: '여기 열쇠예요.', kana: 'ヨギ ヨルセエヨ', ja: 'こちらが鍵です。' },
+      { id: 'htl-d09', speaker: 'B', key: true, ko: '방은 조용합니까?', kana: 'パンウン チョヨンハムニッカ？', ja: '部屋は静かですか？', points: [P.eun, hamnida('조용하다', '조용합니까', '静かですか')] },
+      {
+        id: 'htl-d10', speaker: 'A', key: true, ko: '네, 아주 조용합니다.', kana: 'ネ、アジュ チョヨンハムニダ', ja: 'はい、とても静かです。',
+        points: [{ match: '아주', title: '아주：とても', body: '程度を強める副詞。会話では 정말・진짜 もよく使う。' }, hamnida('조용하다', '조용합니다', '静かです')],
+      },
+      { id: 'htl-d11', speaker: 'B', key: true, ko: '와이파이 비밀번호가 뭐예요?', kana: 'ワイパイ ピミルボノガ ムォエヨ？', ja: 'Wi-Fiのパスワードは何ですか？', points: [L2.ga, qw('뭐', '何'), P.yeyo] },
+      { id: 'htl-d12', speaker: 'A', ko: '비밀번호는 방 번호예요.', kana: 'ピミルボノヌン パンポノエヨ', ja: 'パスワードは部屋番号です。' },
+      { id: 'htl-d13', speaker: 'B', key: true, ko: '아침 식사는 몇 층이에요?', kana: 'アチム シクサヌン ミョッチュンイエヨ？', ja: '朝食は何階ですか？', points: [P.neun, qw('몇', '何〜'), L2.ieyo] },
+      { id: 'htl-d14', speaker: 'A', ko: '이 층 식당이에요.', kana: 'イチュン シクタンイエヨ', ja: '2階のレストランです。' },
+      { id: 'htl-d15', speaker: 'B', ko: '네, 감사합니다.', kana: 'ネ、カムサハムニダ', ja: 'はい、ありがとうございます。' },
     ],
   },
 ]

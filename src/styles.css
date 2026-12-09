@@ -372,3 +372,15 @@ main { padding: 16px; }
 .word-list .wl-no { display: flex; }
 span.wl-ko { font-size: 1.1rem; font-weight: 700; word-break: keep-all; }
 .wl-note { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+/* ---- 品詞・活用 ---- */
+.pos-badge { display: inline-block; font-size: .68rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; width: fit-content; }
+.pos-badge.noun { background: var(--accent-soft); color: var(--accent); }
+.pos-badge.verb { background: color-mix(in srgb, var(--good) 16%, var(--card)); color: var(--good); }
+.pos-badge.adj { background: color-mix(in srgb, var(--hard) 18%, var(--card)); color: var(--hard); }
+.word-card .pos-badge { margin-bottom: 4px; }
+.stem-line { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.stem-line b { color: var(--ink); }
+.sheet-conj { margin-top: 8px; background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 1.05rem; }
+.sheet-conj-label { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.sheet-conj-arrow { color: var(--accent); margin: 0 4px; }

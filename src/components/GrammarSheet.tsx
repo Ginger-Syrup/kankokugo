@@ -23,6 +23,11 @@ export default function GrammarSheet({
         <div className="sheet-handle" />
         <div className="sheet-match">{point.match}</div>
         <div className="sheet-title">{point.title}</div>
+        {point.base && (
+          <div className="sheet-conj">
+            <span className="sheet-conj-label">原形</span> <b>{point.base}</b> <span className="sheet-conj-arrow">→</span> <b>{point.match}</b>
+          </div>
+        )}
         <p className="sheet-body">{point.body}</p>
         <div className="row">
           {point.ref && onOpenTopic && (

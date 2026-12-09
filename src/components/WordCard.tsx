@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { RATES, canSpeak, speak } from '../lib/speech'
 import type { Settings } from '../lib/store'
+import PosBadge from './PosBadge'
 import TapReveal from './TapReveal'
+import type { PartOfSpeech } from '../data/scenes'
 
-type WordLike = { id: string; ko: string; kana: string; ja: string; note?: string; grammar?: { title: string; body: string } }
+type WordLike = { id: string; pos?: PartOfSpeech; ko: string; kana: string; ja: string; note?: string; grammar?: { title: string; body: string } }
 
 /** 単語（または例文）を大きく表示するカード。表示時に自動再生 */
 export default function WordCard({
@@ -38,7 +40,13 @@ export default function WordCard({
           🗣️
         </button>
       )}
+      <PosBadge pos={w.pos} />
       <div className="ko-big">{w.ko}</div>
+      {(w.pos === 'verb' || w.pos === 'adj') && (
+        <div className="stem-line">
+          原形 ＝ 語幹 <b>{w.ko.slice(0, -1)}</b> ＋ 다
+        </div>
+      )}
       <TapReveal key={`k-${w.id}`} className="kana-big" what="読み">
         {w.kana}
       </TapReveal>
