@@ -17,7 +17,12 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => voiceCache.clear()
 }
 
-export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+import audioIndex from '../data/audio-index.json'
+import { audioKey } from './audioKey'
+
+const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window
+/** 再生ボタンを出してよいか（mp3 かブラウザ音声のどちらかが使える） */
+export const canSpeak = hasSynth || typeof Audio !== 'undefined'
 
 // 再生中の発話を保持しておく（iOS/Chromeでは参照が消えると途中で止まったりイベントが来なくなる）
 let current: SpeechSynthesisUtterance | null = null
@@ -32,6 +37,10 @@ export const JA_RATES: Record<Speed, number> = { slow: 0.8, normal: 1.05, fast: 
 export const SPEED_LABELS: Record<Speed, string> = { slow: 'ゆっくり', normal: '普通', fast: '早め' }
 
 function doSpeak(text: string, ev: SpeakOptions) {
+  if (!hasSynth) {
+    ev.onError?.('unsupported')
+    return
+  }
   const synth = window.speechSynthesis
   const u = new SpeechSynthesisUtterance(text)
   u.lang = ev.lang ?? 'ko-KR'
@@ -53,11 +62,72 @@ function doSpeak(text: string, ev: SpeakOptions) {
   synth.speak(u)
 }
 
+// ---- mp3（Google Cloud TTS で作った音声）----
+
+/** 作成済みの mp3（scripts/tts-build.mjs が書き出す） */
+const available = new Set<string>(Object.values(audioIndex as Record<string, string[]>).flat())
+const BASE_RATE: Record<string, number> = { 'ko-KR': RATES.normal, 'ja-JP': JA_RATES.normal }
+
+// iPhone は最初のタップで再生を許可した audio 要素しか自由に鳴らせないので、1つを使い回す
+let player: HTMLAudioElement | null = null
+let playId = 0
+function getPlayer() {
+  if (!player) {
+    player = new Audio()
+    player.preload = 'auto'
+  }
+  return player
+}
+
+/** その文の mp3 があれば URL を返す */
+export function audioUrl(text: string, lang = 'ko-KR'): string | null {
+  const key = audioKey(lang, text)
+  return key && available.has(key) ? `${import.meta.env.BASE_URL}audio/${key}.mp3` : null
+}
+
+function playMp3(url: string, text: string, ev: SpeakOptions) {
+  const lang = ev.lang ?? 'ko-KR'
+  const p = getPlayer()
+  const id = ++playId
+  const rate = (ev.rate ?? BASE_RATE[lang]) / BASE_RATE[lang]
+  let started = false
+  p.pause()
+  p.onplaying = () => {
+    if (id !== playId || started) return
+    started = true
+    ev.onStart?.()
+  }
+  p.onended = () => {
+    if (id === playId) ev.onEnd?.()
+  }
+  p.onerror = () => {
+    // ファイルが読めなければブラウザ音声で代わりに読む
+    if (id === playId) doSpeak(text, ev)
+  }
+  p.src = url
+  p.defaultPlaybackRate = rate
+  p.playbackRate = rate
+  ;(p as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true
+  p.play().catch((e: Error) => {
+    if (id === playId) ev.onError?.(e.name || 'play-error')
+  })
+}
+
 let unlocked = false
 
 export function speak(text: string, ev: SpeakOptions = {}) {
-  if (!canSpeak) return
   unlocked = true
+  const url = audioUrl(text, ev.lang ?? 'ko-KR')
+  if (url) {
+    if (hasSynth) window.speechSynthesis.cancel()
+    playMp3(url, text, ev)
+    return
+  }
+  if (!hasSynth) return
+  if (player) {
+    playId++
+    player.pause()
+  }
   const synth = window.speechSynthesis
   if (synth.speaking || synth.pending) {
     // iOSでは cancel() 直後の speak() が無視されるので、少し待ってから再生する
@@ -69,27 +139,39 @@ export function speak(text: string, ev: SpeakOptions = {}) {
 }
 
 export function stopSpeaking() {
-  if (canSpeak) window.speechSynthesis.cancel()
+  playId++
+  player?.pause()
+  if (hasSynth) window.speechSynthesis.cancel()
 }
 
-// iOSは最初の発話をユーザー操作の中で行わないと、以降の再生がブロックされる。
-// 最初のタップで無音の発話を流して音声を有効にしておく。
-if (canSpeak) {
+// iOSは最初の再生をユーザー操作の中で行わないと、以降の再生がブロックされる。
+// 最初のタップで、無音の発話と無音の audio を流して音声を有効にしておく。
+if (typeof window !== 'undefined') {
+  const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
   const unlock = () => {
     window.removeEventListener('touchend', unlock, true)
     window.removeEventListener('click', unlock, true)
     if (unlocked) return
     unlocked = true
-    const u = new SpeechSynthesisUtterance(' ')
-    u.volume = 0
-    window.speechSynthesis.speak(u)
+    if (available.size > 0) {
+      const p = getPlayer()
+      const id = ++playId
+      p.src = SILENT
+      // 直後に本物の再生が始まっていたら止めない
+      p.play().then(() => { if (id === playId) p.pause() }).catch(() => {})
+    }
+    if (hasSynth) {
+      const u = new SpeechSynthesisUtterance(' ')
+      u.volume = 0
+      window.speechSynthesis.speak(u)
+    }
   }
   window.addEventListener('touchend', unlock, true)
   window.addEventListener('click', unlock, true)
 }
 
 export function voiceInfo() {
-  const voices = canSpeak ? window.speechSynthesis.getVoices() : []
+  const voices = hasSynth ? window.speechSynthesis.getVoices() : []
   const ko = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ko'))
   return { total: voices.length, ko: ko.map((v) => `${v.name} (${v.lang})`) }
 }
