@@ -62,4 +62,4 @@
 
 - 声：Google Cloud Text-to-Speech の **ko-KR-Chirp3-HD-Algenib**（韓国語）・**ja-JP-Chirp3-HD-Algenib**（シャドーイングの日本語訳）
 - 作り方：`.env.local` に `GOOGLE_TTS_API_KEY` を入れて `npm run tts -- <シーンid>`（例：`npm run tts -- hotel`）。差分だけ作るので、教材を直したら同じコマンドを実行してコミットする
-- mp3 がない文はブラウザの音声合成で読む（現在 mp3 があるのはレッスン2 ホテルのみ）
+- mp3 がない文はブラウザの音声合成で読む（現在 mp3 があるのはレッスン0〜2。基本単語・文法資料・ハングル表はブラウザ音声）

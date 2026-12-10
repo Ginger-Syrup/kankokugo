@@ -22,7 +22,21 @@ async function readKey() {
   return key
 }
 
+/** 通信が一時的に失敗したときは少し待って再試行する（APIのエラー応答は再試行しない） */
 async function synthesize(key, item) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await synthesizeOnce(key, item)
+    } catch (e) {
+      const network = e instanceof TypeError // fetch failed など
+      if (!network || attempt >= 3) throw e
+      process.stdout.write('↻')
+      await new Promise((r) => setTimeout(r, 2000 * attempt))
+    }
+  }
+}
+
+async function synthesizeOnce(key, item) {
   const res = await fetch(`${API}/text:synthesize?key=${encodeURIComponent(key)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
