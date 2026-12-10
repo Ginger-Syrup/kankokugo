@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-10T12:43:09.984Z",
+  "sentences": [
+    {
+      "id": "k1",
+      "lang": "ko-KR",
+      "text": "기다리다",
+      "ja": "待つ（単語）"
+    },
+    {
+      "id": "k2",
+      "lang": "ko-KR",
+      "text": "입국 심사는 오래 걸립니까?",
+      "ja": "入国審査は時間がかかりますか？"
+    },
+    {
+      "id": "k3",
+      "lang": "ko-KR",
+      "text": "이 호텔에 삼 일 묵습니다.",
+      "ja": "このホテルに3日泊まります。"
+    },
+    {
+      "id": "k4",
+      "lang": "ko-KR",
+      "text": "안녕하십니까. 여권 보여 주세요.",
+      "ja": "こんにちは。パスポートを見せてください。"
+    },
+    {
+      "id": "k5",
+      "lang": "ko-KR",
+      "text": "와이파이 비밀번호가 뭐예요?",
+      "ja": "Wi-Fiのパスワードは何ですか？"
+    },
+    {
+      "id": "j1",
+      "lang": "ja-JP",
+      "text": "パスポートを見せてください。",
+      "ja": "（シャドーイングの日本語訳用）"
+    },
+    {
+      "id": "j2",
+      "lang": "ja-JP",
+      "text": "ミョンドンのホテルです。",
+      "ja": "（シャドーイングの日本語訳用）"
+    }
+  ],
+  "voices": [
+    {
+      "name": "ko-KR-Chirp3-HD-Achernar",
+      "lang": "ko-KR",
+      "family": "Chirp 3 HD",
+      "gender": "FEMALE"
+    },
+    {
+      "name": "ko-KR-Chirp3-HD-Aoede",
+      "lang": "ko-KR",
+      "family": "Chirp 3 HD",
+      "gender": "FEMALE"
+    },
+    {
+      "name": "ko-KR-Chirp3-HD-Achird",
+      "lang": "ko-KR",
+      "family": "Chirp 3 HD",
+      "gender": "MALE"
+    },
+    {
+      "name": "ko-KR-Chirp3-HD-Algenib",
+      "lang": "ko-KR",
+      "family": "Chirp 3 HD",
+      "gender": "MALE"
+    },
+    {
+      "name": "ko-KR-Neural2-A",
+      "lang": "ko-KR",
+      "family": "Neural2",
+      "gender": "FEMALE"
+    },
+    {
+      "name": "ko-KR-Neural2-B",
+      "lang": "ko-KR",
+      "family": "Neural2",
+      "gender": "FEMALE"
+    },
+    {
+      "name": "ko-KR-Neural2-C",
+      "lang": "ko-KR",
+      "family": "Neural2",
+      "gender": "MALE"
+    },
+    {
+      "name": "ja-JP-Chirp3-HD-Achernar",
+      "lang": "ja-JP",
+      "family": "Chirp 3 HD",
+      "gender": "FEMALE"
+    }
+  ]
+}
