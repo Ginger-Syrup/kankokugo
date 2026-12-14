@@ -49,6 +49,7 @@ export default function WordLearn({
         key={w.id}
         word={w}
         settings={settings}
+        onPrev={index === 0 ? undefined : () => nav({ name: 'learnWords', sceneId, index: index - 1 })}
         onNext={last ? undefined : () => nav({ name: 'learnWords', sceneId, index: index + 1 })}
       />
       <RelatedWords items={w.related} settings={settings} />

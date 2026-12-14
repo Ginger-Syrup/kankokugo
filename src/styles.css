@@ -281,6 +281,9 @@ main { padding: 16px; }
   border-bottom: 1px solid var(--line); padding: 10px 0 10px 8px; min-height: 64px;
 }
 .word-list li:last-child { border-bottom: 0; }
+.shuffle-note { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: -4px; }
+.link-btn { background: none; border: 0; padding: 4px 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:disabled { opacity: .4; }
 .word-list li.playing { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .wl-no {
   display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0;
@@ -313,8 +316,10 @@ main { padding: 16px; }
 .word-card { position: relative; padding-top: 22px; }
 .icon-play.corner { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
 .word-card .ko-big { padding: 0 44px; }
-.next-word {
-  margin-left: 10px; vertical-align: middle; width: 36px; height: 36px; border-radius: 999px;
+.ko-nav { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.ko-nav .ko-big { padding: 0; }
+.word-arrow {
+  flex: none; width: 36px; height: 36px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--card); color: var(--accent); font-size: 1.4rem; line-height: 1; padding: 0 0 3px;
 }
 .tap-reveal.related-kana { color: var(--accent); font-size: .75rem; }

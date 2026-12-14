@@ -14,6 +14,7 @@ export default function WordCard({
   showJa = true,
   showNote = true,
   autoPlay = true,
+  onPrev,
   onNext,
 }: {
   word: WordLike
@@ -21,6 +22,8 @@ export default function WordCard({
   showJa?: boolean
   showNote?: boolean
   autoPlay?: boolean
+  /** 渡すと単語の左に「‹」（前の単語へ）を出す */
+  onPrev?: () => void
   /** 渡すと単語の右に「›」（次の単語へ）を出す */
   onNext?: () => void
 }) {
@@ -44,14 +47,20 @@ export default function WordCard({
         </button>
       )}
       <PosBadge pos={w.pos} />
-      <div className="ko-big">
-        {w.ko}
-        {onNext && (
-          <button className="next-word" aria-label="次の単語" onClick={onNext}>
+      {onPrev || onNext ? (
+        // 左右の矢印は片方しかなくても場所を確保して、単語を中央に保つ
+        <div className="ko-nav">
+          <button className="word-arrow" aria-label="前の単語" onClick={onPrev} style={onPrev ? undefined : { visibility: 'hidden' }}>
+            ‹
+          </button>
+          <div className="ko-big">{w.ko}</div>
+          <button className="word-arrow" aria-label="次の単語" onClick={onNext} style={onNext ? undefined : { visibility: 'hidden' }}>
             ›
           </button>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="ko-big">{w.ko}</div>
+      )}
       {(w.pos === 'verb' || w.pos === 'adj') && (
         <div className="stem-line">
           原形 ＝ 語幹 <b>{w.ko.slice(0, -1)}</b> ＋ 다

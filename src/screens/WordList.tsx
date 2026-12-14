@@ -97,12 +97,15 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
         <button className="btn" onClick={shuffle} disabled={running}>
           🔀 シャッフル
         </button>
-        {order && (
-          <button className="btn" onClick={reset} disabled={running}>
-            元の順
-          </button>
-        )}
       </div>
+      {order && (
+        <div className="shuffle-note">
+          <span className="muted small">シャッフル中</span>
+          <button className="link-btn" onClick={reset} disabled={running}>
+            元の順に戻す
+          </button>
+        </div>
+      )}
 
       <ol className="word-list">
         {indices.map((i) => {
