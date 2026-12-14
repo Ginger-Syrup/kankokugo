@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Nav } from '../App'
 import PosBadge from '../components/PosBadge'
 import TapReveal from '../components/TapReveal'
 import { scenes } from '../data/scenes'
-import { RATES, speak } from '../lib/speech'
+import { jaSpeechText } from '../lib/audioKey'
+import { JA_RATES, RATES, speak } from '../lib/speech'
 import type { AppStore } from '../lib/store'
+import { useSequence } from '../lib/useSequence'
 
 /** 単語一覧。読み・訳は最初は隠れていて、タップで出し入れ。単語を押すと例文つきの画面へ */
 export default function WordList({ store, nav, sceneId }: { store: AppStore; nav: Nav; sceneId: string }) {
@@ -14,6 +16,49 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
   const [order, setOrder] = useState<number[] | null>(null)
   const [round, setRound] = useState(0)
   const indices = order ?? scene.words.map((_, i) => i)
+
+  // 通し：1語ごとに 韓国語 → 日本語 → 韓国語 → 韓国語 と読んで次の単語へ
+  const seq = useSequence()
+  const [playing, setPlaying] = useState<number | null>(null) // 読んでいる単語（元の番号）
+  const running = playing !== null
+  const rowRefs = useRef(new Map<number, HTMLLIElement>())
+
+  useEffect(() => {
+    if (playing !== null) rowRefs.current.get(playing)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [playing])
+
+  const stopThrough = () => {
+    seq.stop()
+    setPlaying(null)
+  }
+
+  const startThrough = () => {
+    const myGen = seq.begin()
+    const list = indices
+    const ko = RATES[settings.speed]
+    const ja = JA_RATES[settings.speed]
+    const { say, later } = seq
+    const step = (n: number) => {
+      if (!seq.alive(myGen)) return
+      if (n >= list.length) {
+        setPlaying(null)
+        return
+      }
+      const w = scene.words[list[n]]
+      setPlaying(list[n])
+      const next = () => later(myGen, () => step(n + 1), 700)
+      say(w.ko, 'ko-KR', ko, myGen, () =>
+        later(myGen, () =>
+          say(jaSpeechText(w.ja), 'ja-JP', ja, myGen, () =>
+            later(myGen, () =>
+              say(w.ko, 'ko-KR', ko, myGen, () =>
+                later(myGen, () => say(w.ko, 'ko-KR', ko, myGen, next), 300),
+              ), 300),
+          ), 300),
+      )
+    }
+    step(0)
+  }
 
   const shuffle = () => {
     const a = scene.words.map((_, i) => i)
@@ -35,14 +80,25 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
         ‹ {scene.title}
       </button>
       <h1>単語・表現</h1>
-      <p className="muted small">読みと訳はタップで表示。単語を押すと例文と一緒に覚えられます。</p>
+      <p className="muted small">
+        読みと訳はタップで表示。単語を押すと例文と一緒に覚えられます。「通し」は 韓国語→日本語→韓国語→韓国語 の順に全部の単語を読みます。
+      </p>
 
       <div className="row">
-        <button className="btn" onClick={shuffle}>
+        {running ? (
+          <button className="btn" onClick={stopThrough}>
+            ■ 止める
+          </button>
+        ) : (
+          <button className="btn primary" onClick={startThrough}>
+            ▶ 通し
+          </button>
+        )}
+        <button className="btn" onClick={shuffle} disabled={running}>
           🔀 シャッフル
         </button>
         {order && (
-          <button className="btn" onClick={reset}>
+          <button className="btn" onClick={reset} disabled={running}>
             元の順
           </button>
         )}
@@ -51,9 +107,19 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
       <ol className="word-list">
         {indices.map((i) => {
           const w = scene.words[i]
-          const open = () => nav({ name: 'learnWords', sceneId, index: i })
+          const open = () => {
+            stopThrough()
+            nav({ name: 'learnWords', sceneId, index: i })
+          }
           return (
-            <li key={`${w.id}-${round}`}>
+            <li
+              key={`${w.id}-${round}`}
+              className={playing === i ? 'playing' : ''}
+              ref={(el) => {
+                if (el) rowRefs.current.set(i, el)
+                else rowRefs.current.delete(i)
+              }}
+            >
               <button className="wl-no" onClick={open} aria-label={`${w.ko} を開く`}>
                 {String(i + 1).padStart(3, '0')}
                 <span className={`dot lv${Math.min(cards[w.id]?.level ?? -1, 3)}`} />
@@ -70,7 +136,10 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
               <TapReveal className="wl-ja" label="タップで訳">
                 {w.ja}
               </TapReveal>
-              <button className="wl-play" aria-label="再生" onClick={() => speak(w.ko, { rate: RATES[settings.speed] })}>
+              <button className="wl-play" aria-label="再生" onClick={() => {
+                  stopThrough()
+                  speak(w.ko, { rate: RATES[settings.speed] })
+                }}>
                 🗣️
               </button>
             </li>
@@ -78,7 +147,13 @@ export default function WordList({ store, nav, sceneId }: { store: AppStore; nav
         })}
       </ol>
 
-      <button className="btn primary big" onClick={() => nav({ name: 'learnWords', sceneId, index: 0 })}>
+      <button
+        className="btn primary big"
+        onClick={() => {
+          stopThrough()
+          nav({ name: 'learnWords', sceneId, index: 0 })
+        }}
+      >
         最初から順に覚える
       </button>
     </div>

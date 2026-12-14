@@ -45,7 +45,12 @@ export default function WordLearn({
       </div>
       <StudyToolbar store={store} />
 
-      <WordCard key={w.id} word={w} settings={settings} />
+      <WordCard
+        key={w.id}
+        word={w}
+        settings={settings}
+        onNext={last ? undefined : () => nav({ name: 'learnWords', sceneId, index: index + 1 })}
+      />
       <RelatedWords items={w.related} settings={settings} />
 
       <h2 className="section-title">例文</h2>

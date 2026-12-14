@@ -24,3 +24,8 @@ export function audioKey(lang: string, text: string): string | null {
   if (!voice) return null
   return fnv1a(`${lang}|${voice}|${text}`)
 }
+
+/** 単語の日本語訳を読み上げ用の文字にする（「〜階」の「〜」などは読ませない） */
+export function jaSpeechText(ja: string): string {
+  return ja.replace(/[〜～]/g, '').trim()
+}

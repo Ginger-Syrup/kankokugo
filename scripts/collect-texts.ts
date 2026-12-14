@@ -1,6 +1,6 @@
 // 指定したシーンで読み上げる文を集める（scripts/tts-build.mjs から rolldown でまとめて呼ぶ）
 import { scenes } from '../src/data/scenes'
-import { audioKey, VOICES, type AudioLang } from '../src/lib/audioKey'
+import { audioKey, jaSpeechText, VOICES, type AudioLang } from '../src/lib/audioKey'
 
 export type AudioItem = { key: string; lang: AudioLang; voice: string; text: string }
 
@@ -16,6 +16,7 @@ export function collect(sceneIds: string[]): Record<string, AudioItem[]> {
     }
     for (const w of scene.words) {
       add('ko-KR', w.ko)
+      add('ja-JP', jaSpeechText(w.ja)) // 単語一覧の「通し」で読む日本語訳
       for (const e of w.examples) add('ko-KR', e.ko)
       for (const r of w.related ?? []) add('ko-KR', r.ko)
     }

@@ -14,12 +14,15 @@ export default function WordCard({
   showJa = true,
   showNote = true,
   autoPlay = true,
+  onNext,
 }: {
   word: WordLike
   settings: Settings
   showJa?: boolean
   showNote?: boolean
   autoPlay?: boolean
+  /** 渡すと単語の右に「›」（次の単語へ）を出す */
+  onNext?: () => void
 }) {
   const [open, setOpen] = useState(false)
   const rate = RATES[settings.speed]
@@ -41,7 +44,14 @@ export default function WordCard({
         </button>
       )}
       <PosBadge pos={w.pos} />
-      <div className="ko-big">{w.ko}</div>
+      <div className="ko-big">
+        {w.ko}
+        {onNext && (
+          <button className="next-word" aria-label="次の単語" onClick={onNext}>
+            ›
+          </button>
+        )}
+      </div>
       {(w.pos === 'verb' || w.pos === 'adj') && (
         <div className="stem-line">
           原形 ＝ 語幹 <b>{w.ko.slice(0, -1)}</b> ＋ 다

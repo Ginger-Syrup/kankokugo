@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Nav } from '../App'
 import StudyToolbar from '../components/StudyToolbar'
 import TapReveal from '../components/TapReveal'
 import { scenes } from '../data/scenes'
-import { JA_RATES, RATES, speak, stopSpeaking } from '../lib/speech'
+import { JA_RATES, RATES } from '../lib/speech'
 import type { AppStore } from '../lib/store'
+import { useSequence } from '../lib/useSequence'
 
 /** ① 通し（韓国語→日本語）② 韓国語のみ ③ 早め通し */
 type Mode = 'koja' | 'ko' | 'fast'
@@ -27,50 +28,23 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
   const [current, setCurrent] = useState<number | null>(null)
   const [running, setRunning] = useState(false)
   const [finished, setFinished] = useState(false)
-  // 再生の世代番号。止めたり別の再生を始めたら増やし、古いコールバックを無視する
-  const gen = useRef(0)
-  const timers = useRef<number[]>([])
-
-  const clearTimers = () => {
-    timers.current.forEach((t) => clearTimeout(t))
-    timers.current = []
-  }
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms))
-  }
+  const seq = useSequence()
 
   const stop = () => {
-    gen.current++
-    clearTimers()
-    stopSpeaking()
+    seq.stop()
     setRunning(false)
     setCurrent(null)
   }
 
-  useEffect(() => stop, []) // 画面を離れたら止める
-
-  /** 1つ読み上げて、終わったら done を呼ぶ（onend が来ない端末向けに文字数から保険をかける） */
-  const say = (text: string, lang: 'ko-KR' | 'ja-JP', rate: number, myGen: number, done: () => void) => {
-    let over = false
-    const finish = () => {
-      if (over || gen.current !== myGen) return
-      over = true
-      done()
-    }
-    later(finish, (text.length * (lang === 'ja-JP' ? 200 : 280)) / rate + 2500)
-    speak(text, { rate, lang, onEnd: finish, onError: () => later(finish, 300) })
-  }
-
   const start = () => {
-    stop()
-    const myGen = ++gen.current
+    const myGen = seq.begin()
     setRunning(true)
     setFinished(false)
     const koRate = mode === 'fast' ? FAST_KO : RATES[settings.speed]
     const jaRate = mode === 'fast' ? FAST_JA : JA_RATES[settings.speed]
     const withJa = mode !== 'ko'
     const step = (i: number) => {
-      if (gen.current !== myGen) return
+      if (!seq.alive(myGen)) return
       if (i >= lines.length) {
         setRunning(false)
         setCurrent(null)
@@ -79,19 +53,21 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
         return
       }
       setCurrent(i)
+      const { say, later } = seq
       say(lines[i].ko, 'ko-KR', koRate, myGen, () => {
         if (withJa) {
           const gap = mode === 'fast' ? 200 : 300
           // 韓国語 → 日本語 → もう一度韓国語
           later(
+            myGen,
             () =>
               say(lines[i].ja, 'ja-JP', jaRate, myGen, () =>
-                later(() => say(lines[i].ko, 'ko-KR', koRate, myGen, () => later(() => step(i + 1), gap + 200)), gap),
+                later(myGen, () => say(lines[i].ko, 'ko-KR', koRate, myGen, () => later(myGen, () => step(i + 1), gap + 200)), gap),
               ),
             gap,
           )
         } else {
-          later(() => step(i + 1), 400)
+          later(myGen, () => step(i + 1), 400)
         }
       })
     }
@@ -99,10 +75,10 @@ export default function Shadowing({ store, nav, sceneId }: { store: AppStore; na
   }
 
   const playOne = (i: number) => {
-    stop()
-    const myGen = ++gen.current
+    setRunning(false)
+    const myGen = seq.begin()
     setCurrent(i)
-    say(lines[i].ko, 'ko-KR', RATES[settings.speed], myGen, () => setCurrent(null))
+    seq.say(lines[i].ko, 'ko-KR', RATES[settings.speed], myGen, () => setCurrent(null))
   }
 
   return (
