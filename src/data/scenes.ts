@@ -69,7 +69,7 @@ const P = {
   seumnikka: { match: '습니까', title: '-습니까?：〜ますか', body: '있다 ＋ 습니까? → 있습니까?（いますか・ありますか）。습니다 の 다 を 까 に変える。', ref: 'conj-hamnida' },
   myJe: { match: '제', title: '제：私の', body: '저의（私の）が縮まった形。제 여권（私のパスポート）。', ref: 'pronoun-personal' },
   jeogi: { match: '저기', title: '저기：あそこ', body: '여기（ここ）・거기（そこ）・저기（あそこ）。', ref: 'pronoun-demonstrative' },
-  juseyo: { match: '주세요', title: '-아/어 주세요：〜してください', body: '보다（見る）→ 보여 주세요（見せてください）。今は決まり文句として覚えよう。くわしくはレッスン3で。' },
+  juseyo: { match: '주세요', title: '-아/어 주세요：〜してください', body: '보다（見る）→ 보여 주세요（見せてください）。今は決まり文句として覚えよう。くわしくはレッスン3で。', ref: 'g-juseyo' },
 }
 
 // ---- L2 の文法ポイント ----
@@ -120,6 +120,93 @@ const qw = (word: string, ja: string): GrammarPoint => ({
   body: '疑問詞。文末を 까?／요? にすると疑問文になる。一覧は「基本単語 › 疑問詞」で。',
   ref: 'g-question-words',
 })
+
+// ---- L3 の文法ポイント ----
+const L3 = {
+  eul: { match: '을', title: '을：〜を', body: 'パッチムがある語には 을、ない語には 를。얼음＋을 → 얼음을。', ref: 'particle-eul-reul' },
+  reul: { match: '를', title: '를：〜を', body: 'パッチムがない語には 를、ある語には 을。커피＋를 → 커피를。', ref: 'particle-eul-reul' },
+  hago: { match: '하고', title: '하고：〜と', body: '名詞と名詞をつなぐ「〜と」。パッチムに関係なく 하고。会話で一番よく使う。', ref: 'particle-wa-gwa' },
+  rang: { match: '랑', title: '랑：〜と（親しい会話）', body: 'パッチムがない語には 랑、ある語には 이랑。친구＋랑 → 친구랑（友だちと）。', ref: 'particle-wa-gwa' },
+  jusNoun: {
+    match: '주세요', base: '주다', title: '주세요：ください',
+    body: '原形 주다（くれる）＋세요。名詞のあとに置くと「〜をください」。을/를 は省くことが多い。動詞に付ける -아/어 주세요 は「〜してください」。',
+    ref: 'g-juseyo',
+  },
+  yeogiseo: { match: '여기서', title: '여기서：ここで', body: '여기（ここ）＋에서（〜で）が縮まった形。カフェでは「店内で」の意味になる。에서 はレッスン4で。' },
+  jom: { match: '좀', title: '좀：ちょっと', body: '조금（少し）の縮まった形。お願いの文に入れると言い方がやわらかくなる。' },
+  deo: { match: '더', title: '더：もっと', body: '比べて「もっと・より」。좀 더 で「もう少し」。' },
+  jeongmal: { match: '정말', title: '정말：本当に', body: '程度を強める副詞。会話では 진짜 もよく使う。' },
+  neomu: { match: '너무', title: '너무：〜すぎる・とても', body: '「度が過ぎる」が元の意味。会話では「とても」の意味でも使う。' },
+  geureom: { match: '그럼', title: '그럼：じゃあ・それなら', body: '그러면（そうしたら）の縮まった形。' },
+  jeogiyo: { match: '저기요', title: '저기요：すみません（呼びかけ）', body: '店員さんを呼ぶときの言い方。저기（あそこ）＋요。' },
+  jamkkanman: { match: '잠깐만', title: '잠깐만：少しだけ', body: '잠깐（少しの間）＋만（〜だけ）。잠깐만요 だけで「少々お待ちください」。' },
+} satisfies Record<string, GrammarPoint>
+
+/** 固有数詞の文法ポイント */
+const native = (word: string, ja: string): GrammarPoint => ({
+  match: word,
+  title: `${word}：${ja}`,
+  body: '固有数詞。個数・杯数・人数は 하나・둘・셋… で数える。後ろに 잔・개・명 などが付くと 하나→한、둘→두、셋→세、넷→네 に変わる。一覧は「基本単語 › 固有数詞」で。',
+  ref: 'g-native-numbers',
+})
+
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
+/** ハングル1文字の中声（母音）とパッチムの有無 */
+function syllable(ch: string) {
+  const code = ch.charCodeAt(0) - 0xac00
+  return { vowel: JUNG[Math.floor(code / 28) % 21], batchim: code % 28 !== 0 }
+}
+
+/**
+ * 해요体（-아요/어요）の活用ポイント。
+ * 例：haeyo('마시다', '마셔요', '飲みます') → 「原形 마시다 → 語幹 마시 ＋ 어요 → 마셔요（縮まる）」
+ */
+function haeyo(base: string, form: string, ja: string, note = ''): GrammarPoint {
+  const stem = base.slice(0, -1)
+  let body: string
+  if (stem.endsWith('하')) {
+    body = `原形 ${base} → 語幹 ${stem} → ${form}。〜하다 は 해요 になる（하다 だけの特別な形）。`
+  } else {
+    const { vowel } = syllable(stem.slice(-1))
+    const bright = vowel === 'ㅏ' || vowel === 'ㅗ' || vowel === 'ㅑ'
+    const end = bright ? '아요' : '어요'
+    const rule = bright ? `語幹の最後の母音が ${vowel} なので 아요 を付ける。` : `語幹の最後の母音が ${vowel}（ㅏ・ㅗ 以外）なので 어요 を付ける。`
+    const merged =
+      stem + end === form
+        ? ''
+        : vowel === 'ㅏ' && !syllable(stem.slice(-1)).batchim
+          ? `${stem}＋아요 は同じ母音 ㅏ が重なるので、아 が消えて ${form}。`
+          : `${stem}＋${end} が縮まって ${form}。`
+    body = `原形 ${base} → 語幹 ${stem} ＋ ${end} → ${form}。${rule}${merged}`
+  }
+  return { match: form, base, title: `${form}：${ja}`, body: body + note, ref: 'conj-haeyo' }
+}
+
+/** -아/어 주세요（〜してください）。form は「넣어 주세요」のように渡す */
+function juseyo(base: string, form: string, ja: string, note = ''): GrammarPoint {
+  const aeo = form.split(' ')[0]
+  return {
+    match: form,
+    base,
+    title: `${form}：${ja}`,
+    body: `原形 ${base} → 해요体 ${aeo}요 → 요 を取って ${aeo} ＋ 주세요。「〜してください」とお願いする言い方。${note}`,
+    ref: 'g-juseyo',
+  }
+}
+
+/** -(으)ㄹ게요（〜しますね）。form は「마실게요」のように渡す */
+function lgeyo(base: string, form: string, ja: string, note = ''): GrammarPoint {
+  const stem = base.slice(0, -1)
+  const { batchim } = syllable(stem.slice(-1))
+  const rule = batchim ? '語幹にパッチムがあるので 을게요 を付ける。' : '語幹にパッチムがないので ㄹ を語幹の下にくっつけて ㄹ게요。'
+  return {
+    match: form,
+    base,
+    title: `${form}：${ja}`,
+    body: `原形 ${base} → 語幹 ${stem} ＋ ${batchim ? '을게요' : 'ㄹ게요'} → ${form}。相手に「（私が）〜しますね」と伝える言い方。${rule}게 は［께］と発音する。${note}`,
+    ref: 'g-lgeyo',
+  }
+}
 
 export const scenes: Scene[] = [
   {
@@ -828,6 +915,145 @@ export const scenes: Scene[] = [
       { id: 'htl-d13', speaker: 'B', key: true, ko: '아침 식사는 몇 층이에요?', kana: 'アチム シクサヌン ミョッチュンイエヨ？', ja: '朝食は何階ですか？', points: [P.neun, qw('몇', '何〜'), L2.ieyo] },
       { id: 'htl-d14', speaker: 'A', ko: '이 층 식당이에요.', kana: 'イチュン シクタンイエヨ', ja: '2階のレストランです。' },
       { id: 'htl-d15', speaker: 'B', ko: '네, 감사합니다.', kana: 'ネ、カムサハムニダ', ja: 'はい、ありがとうございます。' },
+    ],
+  },
+  {
+    id: 'cafe',
+    title: 'カフェで注文',
+    description: '飲み物とケーキを注文して、席で受け取るまで',
+    words: [
+      // ---- 名詞 ----
+      {
+        id: 'cafe-01', pos: 'noun', ko: '주문', kana: 'チュムン', ja: '注文',
+        note: '주문하다 で「注文する」。',
+        examples: [
+          { id: 'cafe-01-ex1', ko: '주문할게요.', kana: 'チュムナルケヨ', ja: '注文お願いします（注文しますね）。', points: [lgeyo('주문하다', '주문할게요', '注文しますね', '〜하다 は 할게요 になる。')] },
+          { id: 'cafe-01-ex2', ko: '주문을 기다려요.', kana: 'チュムヌル キダリョヨ', ja: '注文した品を待っています。', points: [L3.eul, haeyo('기다리다', '기다려요', '待っています')] },
+        ],
+      },
+      {
+        id: 'cafe-02', pos: 'noun', ko: '잔', kana: 'チャン', ja: '〜杯',
+        note: '固有数詞と一緒に使う。한 잔（1杯）、두 잔（2杯）。コップ・グラスの意味もある。',
+        examples: [
+          { id: 'cafe-02-ex1', ko: '커피 두 잔 주세요.', kana: 'コピ トゥ ジャン ジュセヨ', ja: 'コーヒーを2杯ください。', points: [native('두 잔', '2杯'), L3.jusNoun] },
+          { id: 'cafe-02-ex2', ko: '물 한 잔 마셔요.', kana: 'ムル ハン ジャン マショヨ', ja: '水を1杯飲みます。', points: [native('한 잔', '1杯'), haeyo('마시다', '마셔요', '飲みます')] },
+        ],
+      },
+      {
+        id: 'cafe-03', pos: 'noun', ko: '얼음', kana: 'オルム', ja: '氷',
+        examples: [
+          {
+            id: 'cafe-03-ex1', ko: '얼음을 많이 넣어 주세요.', kana: 'オルムル マニ ノオ ジュセヨ', ja: '氷をたくさん入れてください。',
+            points: [L3.eul, { match: '많이', title: '많이：たくさん', body: '많다（多い）から作った副詞。発音は［마니］。' }, juseyo('넣다', '넣어 주세요', '入れてください', '発音は［너어］。ㅎ は読まない。')],
+          },
+          { id: 'cafe-03-ex2', ko: '얼음이 없어요?', kana: 'オルミ オプソヨ？', ja: '氷はありませんか？', points: [L2.i, haeyo('없다', '없어요', 'ありませんか', '発音は［업써요］。')] },
+        ],
+      },
+      {
+        id: 'cafe-04', pos: 'noun', ko: '자리', kana: 'チャリ', ja: '席',
+        related: [{ type: 'syn', ko: '좌석', kana: 'チャソク', ja: '座席' }],
+        examples: [
+          { id: 'cafe-04-ex1', ko: '이 자리에 앉아요.', kana: 'イ ジャリエ アンジャヨ', ja: 'この席に座ります。', points: [thisRoom, { ...L2.e, body: '場所に付けて「〜に」。자리（席）＋에。' }, haeyo('앉다', '앉아요', '座ります')] },
+          { id: 'cafe-04-ex2', ko: '자리가 있어요?', kana: 'チャリガ イッソヨ？', ja: '席は空いていますか（ありますか）？', points: [L2.ga, haeyo('있다', '있어요', 'ありますか', '発音は［이써요］。')] },
+        ],
+      },
+      {
+        id: 'cafe-05', pos: 'noun', ko: '영수증', kana: 'ヨンスジュン', ja: 'レシート・領収書',
+        examples: [
+          { id: 'cafe-05-ex1', ko: '영수증은 버려 주세요.', kana: 'ヨンスジュンウン ポリョ ジュセヨ', ja: 'レシートは捨ててください。', points: [P.eun, juseyo('버리다', '버려 주세요', '捨ててください')] },
+          { id: 'cafe-05-ex2', ko: '영수증하고 빨대 주세요.', kana: 'ヨンスジュンハゴ ッパルテ ジュセヨ', ja: 'レシートとストローをください。', points: [L3.hago, L3.jusNoun] },
+        ],
+      },
+      // ---- 動詞 ----
+      {
+        id: 'cafe-06', pos: 'verb', ko: '마시다', kana: 'マシダ', ja: '飲む',
+        examples: [
+          { id: 'cafe-06-ex1', ko: '아이스 아메리카노를 마셔요.', kana: 'アイス アメリカノルル マショヨ', ja: 'アイスアメリカーノを飲みます。', points: [L3.reul, haeyo('마시다', '마셔요', '飲みます')] },
+          { id: 'cafe-06-ex2', ko: '저는 녹차를 마실게요.', kana: 'チョヌン ノクチャルル マシルケヨ', ja: '私は緑茶にします。', points: [P.jeo, P.neun, L3.reul, lgeyo('마시다', '마실게요', '飲みますね')] },
+        ],
+      },
+      {
+        id: 'cafe-07', pos: 'verb', ko: '먹다', kana: 'モクタ', ja: '食べる',
+        examples: [
+          { id: 'cafe-07-ex1', ko: '친구랑 케이크를 먹어요.', kana: 'チングラン ケイクルル モゴヨ', ja: '友だちとケーキを食べます。', points: [L3.rang, L3.reul, haeyo('먹다', '먹어요', '食べます')] },
+          { id: 'cafe-07-ex2', ko: '여기서 먹을게요.', kana: 'ヨギソ モグルケヨ', ja: '店内で食べます。', points: [L3.yeogiseo, lgeyo('먹다', '먹을게요', '食べますね')] },
+        ],
+      },
+      {
+        id: 'cafe-08', pos: 'verb', ko: '주다', kana: 'チュダ', ja: 'くれる・あげる',
+        examples: [
+          { id: 'cafe-08-ex1', ko: '물 좀 주세요.', kana: 'ムル チョム ジュセヨ', ja: 'お水をください。', points: [L3.jom, L3.jusNoun] },
+          { id: 'cafe-08-ex2', ko: '친구가 커피를 줘요.', kana: 'チングガ コピルル ジュォヨ', ja: '友だちがコーヒーをくれます。', points: [L2.ga, L3.reul, haeyo('주다', '줘요', 'くれます')] },
+        ],
+      },
+      {
+        id: 'cafe-09', pos: 'verb', ko: '가져가다', kana: 'カジョガダ', ja: '持っていく・持ち帰る',
+        related: [{ type: 'ant', ko: '가져오다', kana: 'カジョオダ', ja: '持ってくる' }],
+        examples: [
+          { id: 'cafe-09-ex1', ko: '가져갈게요.', kana: 'カジョガルケヨ', ja: '持ち帰りにします。', points: [lgeyo('가져가다', '가져갈게요', '持ち帰りますね')] },
+          { id: 'cafe-09-ex2', ko: '케이크도 가져가요?', kana: 'ケイクド カジョガヨ？', ja: 'ケーキも持ち帰りますか？', points: [P.do, haeyo('가져가다', '가져가요', '持ち帰りますか')] },
+        ],
+      },
+      // ---- 形容詞 ----
+      {
+        id: 'cafe-10', pos: 'adj', ko: '맛있다', kana: 'マシッタ', ja: 'おいしい',
+        related: [{ type: 'ant', ko: '맛없다', kana: 'マドプタ', ja: 'まずい' }],
+        examples: [
+          { id: 'cafe-10-ex1', ko: '이 케이크 정말 맛있어요.', kana: 'イ ケイク チョンマル マシッソヨ', ja: 'このケーキ、本当においしいです。', points: [thisRoom, L3.jeongmal, haeyo('맛있다', '맛있어요', 'おいしいです', '発音は［마시써요］。')] },
+          { id: 'cafe-10-ex2', ko: '무슨 빵이 맛있어요?', kana: 'ムスン ッパンイ マシッソヨ？', ja: 'どのパンがおいしいですか？', points: [qw('무슨', '何の'), L2.i, haeyo('맛있다', '맛있어요', 'おいしいですか')] },
+        ],
+      },
+      {
+        id: 'cafe-11', pos: 'adj', ko: '달다', kana: 'タルダ', ja: '甘い',
+        related: [{ type: 'ant', ko: '쓰다', kana: 'ッスダ', ja: '苦い' }],
+        examples: [
+          { id: 'cafe-11-ex1', ko: '이 라테는 너무 달아요.', kana: 'イ ラテヌン ノム タラヨ', ja: 'このラテは甘すぎます。', points: [thisRoom, P.neun, L3.neomu, haeyo('달다', '달아요', '甘いです')] },
+          { id: 'cafe-11-ex2', ko: '딸기 주스도 달아요?', kana: 'ッタルギ ジュスド タラヨ？', ja: 'いちごジュースも甘いですか？', points: [P.do, haeyo('달다', '달아요', '甘いですか')] },
+        ],
+      },
+      {
+        id: 'cafe-12', pos: 'adj', ko: '비싸다', kana: 'ピッサダ', ja: '（値段が）高い',
+        related: [{ type: 'ant', ko: '싸다', kana: 'ッサダ', ja: '安い' }],
+        examples: [
+          { id: 'cafe-12-ex1', ko: '여기 커피는 비싸요.', kana: 'ヨギ コピヌン ピッサヨ', ja: 'ここのコーヒーは高いです。', points: [P.neun, haeyo('비싸다', '비싸요', '高いです')] },
+          { id: 'cafe-12-ex2', ko: '세트가 더 비싸요?', kana: 'セトゥガ ト ピッサヨ？', ja: 'セットのほうが高いですか？', points: [L2.ga, L3.deo, haeyo('비싸다', '비싸요', '高いですか')] },
+        ],
+      },
+    ],
+    dialogue: [
+      { id: 'cafe-d01', speaker: 'A', ko: '어서 오세요!', kana: 'オソ オセヨ！', ja: 'いらっしゃいませ！' },
+      { id: 'cafe-d02', speaker: 'B', key: true, ko: '아이스 아메리카노 두 잔 주세요.', kana: 'アイス アメリカノ トゥ ジャン ジュセヨ', ja: 'アイスアメリカーノを2杯ください。', points: [native('두 잔', '2杯'), L3.jusNoun] },
+      {
+        id: 'cafe-d03', speaker: 'A', key: true, ko: '여기서 마셔요? 가져가요?', kana: 'ヨギソ マショヨ？ カジョガヨ？', ja: '店内でお飲みになりますか？お持ち帰りですか？',
+        points: [L3.yeogiseo, haeyo('마시다', '마셔요', '飲みますか'), haeyo('가져가다', '가져가요', '持ち帰りますか')],
+      },
+      { id: 'cafe-d04', speaker: 'B', key: true, ko: '여기서 마실게요.', kana: 'ヨギソ マシルケヨ', ja: '店内で飲みます。', points: [L3.yeogiseo, lgeyo('마시다', '마실게요', '飲みますね')] },
+      { id: 'cafe-d05', speaker: 'A', ko: '케이크도 있어요.', kana: 'ケイクド イッソヨ', ja: 'ケーキもございますよ。' },
+      {
+        id: 'cafe-d06', speaker: 'B', key: true, ko: '그럼 치즈 케이크하고 쿠키 하나 주세요.', kana: 'クロム チジュ ケイクハゴ クキ ハナ ジュセヨ', ja: 'じゃあ、チーズケーキとクッキーを1つください。',
+        points: [L3.geureom, L3.hago, native('하나', '1つ'), L3.jusNoun],
+      },
+      { id: 'cafe-d07', speaker: 'A', ko: '모두 만 이천 원이에요.', kana: 'モドゥ マンニチョヌォニエヨ', ja: '全部で12,000ウォンです。' },
+      {
+        id: 'cafe-d08', speaker: 'B', key: true, ko: '카드 돼요?', kana: 'カドゥ ドェヨ？', ja: 'カードは使えますか？',
+        points: [haeyo('되다', '돼요', 'できますか', '「できる・使える・大丈夫だ」の意味でよく使う。')],
+      },
+      {
+        id: 'cafe-d09', speaker: 'A', key: true, ko: '네, 돼요. 영수증 필요해요?', kana: 'ネ、ドェヨ。ヨンスジュン ピリョヘヨ？', ja: 'はい、使えます。レシートは必要ですか？',
+        points: [haeyo('되다', '돼요', 'できます'), haeyo('필요하다', '필요해요', '必要ですか')],
+      },
+      { id: 'cafe-d10', speaker: 'B', key: true, ko: '아니요, 괜찮아요.', kana: 'アニヨ、クェンチャナヨ', ja: 'いいえ、大丈夫です。', points: [haeyo('괜찮다', '괜찮아요', '大丈夫です', '発音は［괜차나요］。ㅎ は読まない。')] },
+      {
+        id: 'cafe-d11', speaker: 'A', key: true, ko: '진동벨이에요. 잠깐만 기다려 주세요.', kana: 'チンドンベリエヨ。チャムッカンマン キダリョ ジュセヨ', ja: '呼び出しベルです。少々お待ちください。',
+        points: [L2.ieyo, L3.jamkkanman, juseyo('기다리다', '기다려 주세요', '待ってください')],
+      },
+      { id: 'cafe-d12', speaker: 'A', ko: '아이스 아메리카노 두 잔, 여기 있어요.', kana: 'アイス アメリカノ トゥ ジャン、ヨギ イッソヨ', ja: 'アイスアメリカーノ2杯、お待たせしました。' },
+      {
+        id: 'cafe-d13', speaker: 'B', key: true, ko: '저기요, 얼음을 좀 더 넣어 주세요.', kana: 'チョギヨ、オルムル チョム ト ノオ ジュセヨ', ja: 'すみません、氷をもう少し入れてください。',
+        points: [L3.jeogiyo, L3.eul, L3.jom, L3.deo, juseyo('넣다', '넣어 주세요', '入れてください', '発音は［너어］。')],
+      },
+      { id: 'cafe-d14', speaker: 'A', ko: '네, 잠깐만요.', kana: 'ネ、チャムッカンマンニョ', ja: 'はい、少々お待ちください。' },
+      { id: 'cafe-d15', speaker: 'B', key: true, ko: '와, 케이크 정말 맛있어요!', kana: 'ワ、ケイク チョンマル マシッソヨ！', ja: 'わあ、ケーキ本当においしいです！', points: [L3.jeongmal, haeyo('맛있다', '맛있어요', 'おいしいです')] },
     ],
   },
 ]

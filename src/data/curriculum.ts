@@ -46,7 +46,7 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    no: 3, title: 'カフェで注文', emoji: '☕',
+    no: 3, title: 'カフェで注文', emoji: '☕', sceneId: 'cafe',
     grammar: [
       g('conj-haeyo', '해요体（-아요/어요）'),
       g('particle-eul-reul', '을/를（〜を）'),
