@@ -1033,7 +1033,7 @@ export const scenes: Scene[] = [
         id: 'cafe-d06', speaker: 'B', key: true, ko: '그럼 치즈 케이크하고 쿠키 하나 주세요.', kana: 'クロム チジュ ケイクハゴ クキ ハナ ジュセヨ', ja: 'じゃあ、チーズケーキとクッキーを1つください。',
         points: [L3.geureom, L3.hago, native('하나', '1つ'), L3.jusNoun],
       },
-      { id: 'cafe-d07', speaker: 'A', ko: '모두 만 이천 원이에요.', kana: 'モドゥ マンニチョヌォニエヨ', ja: '全部で12,000ウォンです。' },
+      { id: 'cafe-d07', speaker: 'A', ko: '모두 만 이천 원이에요.', kana: 'モドゥ マンニチョヌォニエヨ', ja: '全部で1万2千ウォンです。' },
       {
         id: 'cafe-d08', speaker: 'B', key: true, ko: '카드 돼요?', kana: 'カドゥ ドェヨ？', ja: 'カードは使えますか？',
         points: [haeyo('되다', '돼요', 'できますか', '「できる・使える・大丈夫だ」の意味でよく使う。')],
